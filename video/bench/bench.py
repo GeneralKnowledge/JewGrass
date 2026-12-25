@@ -1,0 +1,477 @@
+"""AI video model benchmark: the same 5-second scene from each candidate model,
+on the band laptop's GTX 1060 (Pascal, 6 GB, no usable fp16/bf16 maths).
+
+  python bench.py list
+  python bench.py fetch MODEL            # download weights only (retry-safe)
+  python bench.py keyframe               # out/keyframe.png from SD 1.5 (shared start image)
+  python bench.py run MODEL [--smoke] [--device cuda|cpu]
+  python bench.py report                 # out/report.md, out/compare.mp4, out/contact.jpg
+
+Every run writes out/<model>/result.json as it goes (one line of timing per
+denoising step), so a run that is killed by the time limit or runs out of
+memory still says how far it got and how long a full clip would take.
+
+How the models are made to fit (see README.md for why):
+  * all maths in fp32: Pascal has no bf16 and runs fp16 at 1/64 speed (the
+    ACE-Step work also got NaNs from fp16 on this card);
+  * the text encoder runs first, on the CPU, then is thrown away, so the text
+    encoder and the video model are never in RAM together;
+  * the video model streams from RAM to the GPU block by block (diffusers group
+    offloading); weights stay in their file's 16-bit format in RAM and are
+    widened to fp32 on the GPU, layer by layer, only where fp32 would not fit
+    in RAM (FramePack, and the text encoders).
+"""
+import argparse
+import gc
+import json
+import os
+import platform
+import resource
+import sys
+import threading
+import time
+import traceback
+
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.environ.get("BENCH_OUT", os.path.join(HERE, "out"))
+SCENE = yaml.safe_load(open(os.path.join(HERE, "scene.yaml")))
+
+# Each model: what it is, where its weights are, and how we run it here.
+# steps are close to each model's own defaults, shortened where the default is
+# far above what a 1060 can do in an evening; the report states them.
+MODELS = {
+    "animatediff": dict(
+        what="AnimateDiff v3 motion module on SD 1.5 (text-to-video, 16-frame windows stitched)",
+        repo="stable-diffusion-v1-5/stable-diffusion-v1-5", adapter="guoyww/animatediff-motion-adapter-v1-5-3",
+        kind="t2v", width=512, height=288, frames=40, fps=8, steps=25, guidance=7.5, store="fp32"),
+    "ltx": dict(
+        what="LTX-Video 2B (image-to-video)",
+        repo="Lightricks/LTX-Video", kind="i2v", width=768, height=416, frames=121, fps=24,
+        steps=40, guidance=3.0, store="fp32"),
+    "cogvideox-2b": dict(
+        what="CogVideoX 2B (text-to-video; the 2B has no image-to-video)",
+        repo="zai-org/CogVideoX-2b", kind="t2v", width=720, height=480, frames=49, fps=8,
+        steps=50, guidance=6.0, store="fp32"),
+    "wan21-1.3b": dict(
+        what="Wan 2.1 T2V 1.3B (text-to-video)",
+        repo="Wan-AI/Wan2.1-T2V-1.3B-Diffusers", kind="t2v", width=832, height=480, frames=81, fps=16,
+        steps=30, guidance=5.0, store="fp32"),
+    "wan22-5b": dict(
+        what="Wan 2.2 TI2V 5B (image-to-video)",
+        repo="Wan-AI/Wan2.2-TI2V-5B-Diffusers", kind="i2v", width=832, height=480, frames=121, fps=24,
+        steps=30, guidance=5.0, store="fp32"),
+    "framepack": dict(
+        what="FramePack I2V (HunyuanVideo 13B, next-frame packing)",
+        repo="hunyuanvideo-community/HunyuanVideo", transformer="lllyasviel/FramePackI2V_HY",
+        image_encoder="lllyasviel/flux_redux_bfl", kind="i2v", width=640, height=384, frames=150, fps=30,
+        steps=25, guidance=10.0, store="bf16"),
+}
+ORDER = ["animatediff", "ltx", "cogvideox-2b", "wan21-1.3b", "wan22-5b", "framepack"]
+
+
+# ---------------------------------------------------------------- measuring
+
+class Meter:
+    """Peak GPU memory (torch and nvidia-smi), peak process RSS, lowest free RAM."""
+
+    def __init__(self, torch, device):
+        self.torch, self.device = torch, device
+        self.smi_peak_mb = 0
+        self.min_avail_mb = 1e12
+        self._stop = threading.Event()
+        self._t = threading.Thread(target=self._loop, daemon=True)
+        self._t.start()
+
+    def _loop(self):
+        import subprocess
+        while not self._stop.is_set():
+            if self.device == "cuda":
+                try:
+                    out = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+                                         capture_output=True, text=True, timeout=5).stdout
+                    self.smi_peak_mb = max(self.smi_peak_mb, int(out.split()[0]))
+                except Exception:
+                    pass
+            try:
+                for ln in open("/proc/meminfo"):
+                    if ln.startswith("MemAvailable"):
+                        self.min_avail_mb = min(self.min_avail_mb, int(ln.split()[1]) / 1024)
+            except Exception:
+                pass
+            self._stop.wait(1.0)
+
+    def snapshot(self):
+        d = {"rss_peak_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
+             "ram_min_available_mb": round(self.min_avail_mb)}
+        if self.device == "cuda":
+            t = self.torch.cuda
+            d.update(vram_torch_peak_mb=round(t.max_memory_allocated() / 2**20),
+                     vram_reserved_peak_mb=round(t.max_memory_reserved() / 2**20),
+                     vram_smi_peak_mb=self.smi_peak_mb)
+        return d
+
+    def stop(self):
+        self._stop.set()
+
+
+def env_info(torch):
+    info = {"python": platform.python_version(), "torch": torch.__version__,
+            "cpu_threads": os.cpu_count(), "host": platform.node()}
+    try:
+        import diffusers
+        import transformers
+        info.update(diffusers=diffusers.__version__, transformers=transformers.__version__)
+    except Exception:
+        pass
+    try:
+        info["ram_total_mb"] = round(int(open("/proc/meminfo").readline().split()[1]) / 1024)
+    except Exception:
+        pass
+    if torch.cuda.is_available():
+        p = torch.cuda.get_device_properties(0)
+        info.update(gpu=p.name, vram_total_mb=round(p.total_memory / 2**20),
+                    compute_capability=f"{p.major}.{p.minor}", cuda=torch.version.cuda)
+    return info
+
+
+class Result:
+    """result.json, rewritten after every change so a killed run leaves its data."""
+
+    def __init__(self, name, cfg):
+        self.dir = os.path.join(OUT, name)
+        os.makedirs(self.dir, exist_ok=True)
+        self.path = os.path.join(self.dir, "result.json")
+        self.d = {"model": name, "what": cfg["what"], "status": "running", "started": time.strftime("%Y-%m-%d %H:%M:%S"),
+                  "settings": {k: cfg[k] for k in ("kind", "width", "height", "frames", "fps", "steps", "guidance", "store")},
+                  "times_s": {}, "step_s": []}
+        self.save()
+
+    def save(self):
+        tmp = self.path + ".tmp"
+        json.dump(self.d, open(tmp, "w"), indent=1)
+        os.replace(tmp, self.path)
+
+
+# ---------------------------------------------------------------- loading tricks
+
+def widen_on_gpu(torch, module, storage):
+    """Keep `module`'s weights in `storage` (16-bit) and compute in fp32.
+
+    Linear/Conv/Embedding layers are widened just before they run (diffusers
+    layerwise casting); everything else that owns weights (norms, scale/shift
+    tables, rotary buffers) is small and is simply made fp32 for good."""
+    from diffusers.hooks import apply_layerwise_casting
+    from diffusers.hooks._common import _GO_LC_SUPPORTED_PYTORCH_LAYERS as CASTED
+    for m in module.modules():
+        if isinstance(m, CASTED):
+            continue
+        for p in m.parameters(recurse=False):
+            if p.is_floating_point():
+                p.data = p.data.float()
+        for name, b in list(m._buffers.items()):
+            if b is not None and b.is_floating_point():
+                m._buffers[name] = b.float()
+    apply_layerwise_casting(module, storage_dtype=storage, compute_dtype=torch.float32, skip_modules_pattern=())
+
+
+def stream_to_gpu(torch, module, device):
+    """Group offloading: the model lives in RAM and moves to the GPU a block at a time."""
+    from diffusers.hooks import apply_group_offloading
+    apply_group_offloading(module, onload_device=torch.device(device), offload_device=torch.device("cpu"),
+                           offload_type="block_level", num_blocks_per_group=1)
+
+
+def place(torch, pipe, names, device, storage):
+    """Put each video-stage component on the GPU in the cheapest way that fits."""
+    for n in names:
+        m = getattr(pipe, n, None)
+        if m is None:
+            continue
+        if device == "cpu":
+            if storage is not torch.float32:
+                widen_on_gpu(torch, m, storage)
+            continue
+        if storage is not torch.float32 and n != "vae":
+            widen_on_gpu(torch, m, storage)
+        if n == "vae":
+            for f in ("enable_tiling", "enable_slicing"):
+                if hasattr(m, f):
+                    try:
+                        getattr(m, f)()
+                    except Exception:
+                        pass
+        stream_to_gpu(torch, m, device)
+
+
+def load_sub(repo, sub, dtype):
+    """One component of a pipeline repo, loaded straight in `dtype`. (Through the
+    pipeline loader, transformers models ignore the dtype and come in as fp32:
+    22 GB for Wan's text encoder.)"""
+    import importlib
+    from huggingface_hub import hf_hub_download
+    lib, cls = json.load(open(hf_hub_download(repo, "model_index.json")))[sub]
+    C = getattr(importlib.import_module(lib), cls)
+    kw = {"dtype": dtype} if lib == "transformers" else {"torch_dtype": dtype}
+    return C.from_pretrained(repo, subfolder=sub, **kw)
+
+
+def encode_on_cpu(torch, pipe_cls, repo, enc_names, encode, storage):
+    """Run only the text encoder(s), on the CPU, and return the embeddings.
+    They stay 16-bit and compute in bf16 there: the CPU has bf16 maths (only the
+    1060 lacks it), and the 13B-class encoders would not fit in RAM as fp32."""
+    kw = {k: None for k in ("transformer", "unet", "vae", "image_encoder", "motion_adapter", "transformer_2",
+                            "image_processor", "feature_extractor") if k in pipe_cls.__init__.__code__.co_varnames}
+    for n in enc_names:
+        kw[n] = load_sub(repo, n, storage).eval()
+    pipe = pipe_cls.from_pretrained(repo, **kw)
+    with torch.no_grad():
+        out = encode(pipe)
+    out = {k: (v.float() if hasattr(v, "float") and v.is_floating_point() else v) for k, v in out.items()}
+    del pipe, kw
+    gc.collect()
+    return out
+
+
+# ---------------------------------------------------------------- the models
+
+def run_model(name, device, smoke, cont=False):
+    import torch
+    from PIL import Image
+    from diffusers.utils import export_to_video
+
+    cfg = dict(MODELS[name])
+    if smoke:  # tiny settings: checks the plumbing in a few minutes on a CPU
+        cfg.update(width=min(cfg["width"], 256) // 32 * 32, height=min(cfg["height"], 160) // 32 * 32,
+                   steps=2)
+        cfg["frames"] = {"animatediff": 16, "ltx": 9, "cogvideox-2b": 9, "wan21-1.3b": 5, "wan22-5b": 5,
+                         "framepack": 9}[name]
+    tag = name + ("-smoke" if smoke else "")
+    res = Result(tag + ("-cont" if cont else ""), cfg)
+    torch.manual_seed(SCENE["seed"])
+    res.d["env"] = env_info(torch)
+    res.save()
+    meter = Meter(torch, device)
+    gen = torch.Generator("cpu").manual_seed(SCENE["seed"])
+    W, H, F = cfg["width"], cfg["height"], cfg["frames"]
+    prompt, neg = SCENE["prompt"], SCENE["negative"]
+    image = None
+    if cfg["kind"] == "i2v":
+        # a continuation starts from the last frame of this model's own first clip
+        kp = os.path.join(OUT, tag, "last.png") if cont else os.path.join(OUT, "keyframe.png")
+        if not os.path.exists(kp):
+            raise SystemExit(f"missing {kp}: run `bench.py keyframe` (or the first clip) first")
+        image = Image.open(kp).convert("RGB").resize((W, H), Image.LANCZOS)
+
+    t_start = time.time()
+    last = [time.time()]
+
+    def on_step(pipe, i, t, kw):
+        now = time.time()
+        res.d["step_s"].append(round(now - last[0], 2))
+        last[0] = now
+        res.d.update(meter.snapshot())
+        res.save()
+        return kw
+
+    fp32 = torch.float32
+    storage = {"fp32": fp32, "bf16": torch.bfloat16, "fp16": torch.float16}[cfg["store"]]
+    t0 = time.time()
+
+    if name == "animatediff":
+        from diffusers import AnimateDiffPipeline, DDIMScheduler, MotionAdapter
+        adapter = MotionAdapter.from_pretrained(cfg["adapter"], torch_dtype=fp32)
+        pipe = AnimateDiffPipeline.from_pretrained(cfg["repo"], motion_adapter=adapter, torch_dtype=fp32)
+        pipe.scheduler = DDIMScheduler.from_config(pipe.scheduler.config, beta_schedule="linear",
+                                                   clip_sample=False, timestep_spacing="linspace", steps_offset=1)
+        if F > 16:
+            pipe.enable_free_noise(context_length=16, context_stride=4)
+        place(torch, pipe, ["unet", "vae", "text_encoder"], device, fp32)
+        res.d["times_s"]["load"] = round(time.time() - t0, 1)
+        t1 = time.time()
+        frames = pipe(prompt=prompt, negative_prompt=neg, num_frames=F, width=W, height=H,
+                      num_inference_steps=cfg["steps"], guidance_scale=cfg["guidance"], generator=gen,
+                      callback_on_step_end=on_step).frames[0]
+
+    else:
+        if name == "ltx":
+            from diffusers import LTXImageToVideoPipeline as P
+
+            def enc(p):
+                pe, pm, ne, nm = p.encode_prompt(prompt, neg, do_classifier_free_guidance=True, device="cpu",
+                                                 dtype=torch.bfloat16, max_sequence_length=128)
+                return dict(prompt_embeds=pe, prompt_attention_mask=pm, negative_prompt_embeds=ne,
+                            negative_prompt_attention_mask=nm)
+            enc_names, vid_names = ["text_encoder"], ["transformer", "vae"]
+            call = dict(image=image, width=W, height=H, num_frames=F, frame_rate=cfg["fps"])
+        elif name == "cogvideox-2b":
+            from diffusers import CogVideoXPipeline as P
+
+            def enc(p):
+                pe, ne = p.encode_prompt(prompt, neg, do_classifier_free_guidance=True, device="cpu", dtype=torch.bfloat16)
+                return dict(prompt_embeds=pe, negative_prompt_embeds=ne)
+            enc_names, vid_names = ["text_encoder"], ["transformer", "vae"]
+            call = dict(width=W, height=H, num_frames=F, use_dynamic_cfg=True)
+        elif name in ("wan21-1.3b", "wan22-5b"):
+            if cfg["kind"] == "i2v":
+                from diffusers import WanImageToVideoPipeline as P
+            else:
+                from diffusers import WanPipeline as P
+
+            def enc(p):
+                pe, ne = p.encode_prompt(prompt, neg, do_classifier_free_guidance=True, device="cpu", dtype=torch.bfloat16)
+                return dict(prompt_embeds=pe, negative_prompt_embeds=ne)
+            enc_names, vid_names = ["text_encoder"], ["transformer", "transformer_2", "vae", "image_encoder"]
+            call = dict(width=W, height=H, num_frames=F)
+            if image is not None:
+                call["image"] = image
+        elif name == "framepack":
+            from diffusers import HunyuanVideoFramepackPipeline as P
+
+            def enc(p):
+                pe, pp, pm = p.encode_prompt(prompt, prompt, device="cpu", dtype=torch.bfloat16)
+                return dict(prompt_embeds=pe, pooled_prompt_embeds=pp, prompt_attention_mask=pm)
+            enc_names, vid_names = ["text_encoder", "text_encoder_2"], ["transformer", "vae", "image_encoder"]
+            call = dict(image=image, width=W, height=H, num_frames=F, latent_window_size=9,
+                        sampling_type="inverted_anti_drifting")
+        else:
+            raise SystemExit(f"unknown model {name}")
+
+        embeds = encode_on_cpu(torch, P, cfg["repo"], enc_names, enc, torch.bfloat16)
+        res.d["times_s"]["text_encode"] = round(time.time() - t0, 1)
+        res.d.update(meter.snapshot())
+        res.save()
+
+        t0 = time.time()
+        extra = {n: None for n in enc_names}
+        extra.update({k: None for k in ("tokenizer", "tokenizer_2")
+                      if k in P.__init__.__code__.co_varnames})
+        if name == "framepack":
+            from diffusers import HunyuanVideoFramepackTransformer3DModel
+            from transformers import SiglipImageProcessor, SiglipVisionModel
+            extra["transformer"] = HunyuanVideoFramepackTransformer3DModel.from_pretrained(
+                cfg["transformer"], torch_dtype=storage)
+            extra["image_encoder"] = SiglipVisionModel.from_pretrained(cfg["image_encoder"], subfolder="image_encoder",
+                                                                       dtype=fp32)
+            extra["feature_extractor"] = SiglipImageProcessor.from_pretrained(cfg["image_encoder"],
+                                                                              subfolder="feature_extractor")
+            pipe = P.from_pretrained(cfg["repo"], torch_dtype=storage, **extra)
+            pipe.vae.to(fp32)
+        else:
+            pipe = P.from_pretrained(cfg["repo"], torch_dtype=storage, **extra)
+        place(torch, pipe, vid_names, device, storage)
+        res.d["times_s"]["load"] = round(time.time() - t0, 1)
+        res.d.update(meter.snapshot())
+        res.save()
+        if device == "cuda":
+            torch.cuda.reset_peak_memory_stats()
+        t1 = time.time()
+        g = dict(guidance_scale=cfg["guidance"])
+        out = pipe(prompt=None, num_inference_steps=cfg["steps"], generator=gen,
+                   callback_on_step_end=on_step, **g, **call, **embeds)
+        frames = out.frames[0]
+
+    res.d["times_s"]["generate"] = round(time.time() - t1, 1)
+    res.d["times_s"]["total"] = round(time.time() - t_start, 1)
+    mp4 = os.path.join(res.dir, "clip.mp4")
+    export_to_video(frames, mp4, fps=cfg["fps"])
+    if not isinstance(frames[0], Image.Image):
+        import numpy as np
+        frames = [Image.fromarray((np.clip(f, 0, 1) * 255).astype("uint8")) for f in frames]
+    for tag, k in (("first", 0), ("mid", len(frames) // 2), ("last", len(frames) - 1)):
+        frames[k].save(os.path.join(res.dir, f"{tag}.jpg"), quality=90)
+    frames[-1].save(os.path.join(res.dir, "last.png"))  # lossless, for the continuation test
+    res.d.update(meter.snapshot(), status="ok", frames_out=len(frames),
+                 seconds_out=round(len(frames) / cfg["fps"], 2), finished=time.strftime("%Y-%m-%d %H:%M:%S"))
+    gs = res.d["times_s"]["generate"]
+    res.d["minutes_per_video_second"] = round(gs / 60 / max(res.d["seconds_out"], 1e-6), 1)
+    res.save()
+    meter.stop()
+    print(json.dumps({k: res.d[k] for k in ("model", "status", "times_s", "minutes_per_video_second")}))
+
+
+def keyframe(device):
+    import torch
+    from diffusers import StableDiffusionPipeline
+    k = SCENE["keyframe"]
+    pipe = StableDiffusionPipeline.from_pretrained(k["model"], torch_dtype=torch.float32, safety_checker=None,
+                                                   requires_safety_checker=False)
+    pipe.to(device)
+    if device == "cuda":
+        pipe.enable_attention_slicing()
+    g = torch.Generator("cpu").manual_seed(SCENE["seed"])
+    img = pipe(SCENE["prompt"], negative_prompt=SCENE["negative"], width=k["width"], height=k["height"],
+               num_inference_steps=k["steps"], guidance_scale=k["guidance"], generator=g).images[0]
+    os.makedirs(OUT, exist_ok=True)
+    img.save(os.path.join(OUT, "keyframe.png"))
+    print("wrote", os.path.join(OUT, "keyframe.png"))
+
+
+def fetch(name):
+    """Download a model's weights, retrying (home internet drops)."""
+    from diffusers import DiffusionPipeline
+    from huggingface_hub import snapshot_download
+    cfg = MODELS[name]
+    jobs = [lambda: DiffusionPipeline.download(cfg["repo"])]
+    if name == "animatediff":
+        jobs.append(lambda: snapshot_download(cfg["adapter"], allow_patterns=["*.json", "*.safetensors"]))
+    if name == "framepack":
+        jobs.append(lambda: snapshot_download(cfg["transformer"]))
+        jobs.append(lambda: snapshot_download(cfg["image_encoder"],
+                                              allow_patterns=["image_encoder/*", "feature_extractor/*"]))
+    for job in jobs:
+        for attempt in range(1, 31):
+            try:
+                print("->", job())
+                break
+            except Exception as e:  # network drop: wait and resume (the hub resumes partial files)
+                print(f"download failed ({e.__class__.__name__}: {e}); retry {attempt} in 30 s", flush=True)
+                time.sleep(30)
+        else:
+            raise SystemExit(f"could not download {name}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["list", "fetch", "keyframe", "run", "report"])
+    ap.add_argument("model", nargs="?")
+    ap.add_argument("--device", default=None)
+    ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--continue", dest="cont", action="store_true",
+                    help="image-to-video only: a second clip from the last frame of the first")
+    a = ap.parse_args()
+    if a.cmd == "list":
+        for n in ORDER:
+            print(f"{n:<14} {MODELS[n]['what']}")
+        return
+    if a.cmd == "report":
+        import report
+        report.main(OUT, MODELS, ORDER)
+        return
+    import torch
+    device = a.device or ("cuda" if torch.cuda.is_available() else "cpu")
+    if a.cmd == "fetch":
+        fetch(a.model)
+    elif a.cmd == "keyframe":
+        keyframe(device)
+    elif a.cmd == "run":
+        name = a.model
+        try:
+            run_model(name, device, a.smoke, a.cont)
+        except BaseException as e:  # record the failure: that is a result too
+            p = os.path.join(OUT, name + ("-smoke" if a.smoke else "") + ("-cont" if a.cont else ""), "result.json")
+            d = json.load(open(p)) if os.path.exists(p) else {"model": name}
+            msg = f"{e.__class__.__name__}: {e}"
+            oom = "out of memory" in msg.lower() or isinstance(e, MemoryError)
+            d.update(status="oom" if oom else ("killed" if isinstance(e, KeyboardInterrupt) else "error"),
+                     error=msg[:2000], traceback=traceback.format_exc()[-4000:],
+                     finished=time.strftime("%Y-%m-%d %H:%M:%S"))
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            json.dump(d, open(p, "w"), indent=1)
+            print("FAILED:", msg[:500], file=sys.stderr)
+            sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

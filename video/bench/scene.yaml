@@ -1,0 +1,21 @@
+# The one scene every model makes, so the clips can be compared side by side.
+# Deed to the Glen, opening: dawn over the emptied glen. About 5 seconds.
+# Image-to-video models start from the same keyframe (made first with SD 1.5);
+# text-to-video models get the prompt only.
+id: glen-dawn
+seed: 1707
+seconds: 5
+prompt: >-
+  Cinematic wide shot at dawn, slow camera push forward. Mist drifts through a
+  Scottish Highland glen. Roofless ruined stone croft cottages in the foreground,
+  heather on the hillsides, a still loch below grey mountains, low golden sun
+  breaking through the clouds. Realistic, 35mm film, natural light.
+negative: >-
+  text, watermark, logo, blurry, distorted, deformed, cartoon, low quality,
+  oversaturated, static image, jitter, flicker
+keyframe:
+  model: stable-diffusion-v1-5/stable-diffusion-v1-5
+  width: 768
+  height: 448
+  steps: 30
+  guidance: 7.0
