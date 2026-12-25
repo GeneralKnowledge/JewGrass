@@ -1,20 +1,23 @@
 # The one scene every model makes, so the clips can be compared side by side.
 # Deed to the Glen, opening: dawn over the emptied glen. About 5 seconds.
+# Look: surreal, animated, illustrated (Reuben, 2026-12-25), not live action.
 # Image-to-video models start from the same keyframe (made first with SD 1.5);
 # text-to-video models get the prompt only.
 id: glen-dawn
 seed: 1707
 seconds: 5
 prompt: >-
-  Cinematic wide shot at dawn, slow camera push forward. Mist drifts through a
-  Scottish Highland glen. Roofless ruined stone croft cottages in the foreground,
-  heather on the hillsides, a still loch below grey mountains, low golden sun
-  breaking through the clouds. Realistic, 35mm film, natural light.
+  Surreal animated illustration, slow camera push forward through a Scottish
+  Highland glen at dawn. Three roofless ruined stone croft cottages in the foreground,
+  swirling violet and gold mist flowing between them, heather hills, a glowing
+  loch below dreamlike mountains, a huge low sun with painted rays. Hand-painted
+  storybook art, bold ink outlines, rich saturated colours, psychedelic folk art.
 negative: >-
-  text, watermark, logo, blurry, distorted, deformed, cartoon, low quality,
-  oversaturated, static image, jitter, flicker
+  text, watermark, signature, logo, blurry, distorted, deformed, photo, photorealistic,
+  low quality, static image, jitter, flicker
 keyframe:
   model: stable-diffusion-v1-5/stable-diffusion-v1-5
+  seed: 1708
   width: 768
   height: 448
   steps: 30

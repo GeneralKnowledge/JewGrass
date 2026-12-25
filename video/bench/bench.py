@@ -400,7 +400,7 @@ def keyframe(device):
     pipe.to(device)
     if device == "cuda":
         pipe.enable_attention_slicing()
-    g = torch.Generator("cpu").manual_seed(SCENE["seed"])
+    g = torch.Generator("cpu").manual_seed(k.get("seed", SCENE["seed"]))
     img = pipe(SCENE["prompt"], negative_prompt=SCENE["negative"], width=k["width"], height=k["height"],
                num_inference_steps=k["steps"], guidance_scale=k["guidance"], generator=g).images[0]
     os.makedirs(OUT, exist_ok=True)

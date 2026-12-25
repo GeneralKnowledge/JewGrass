@@ -5,7 +5,8 @@ the band laptop? This folder generates **the same 5-second scene** with each
 candidate and records how long it takes, how much GPU memory and RAM it needs,
 the clip itself, and whether a clip can be continued from its own last frame.
 
-The scene (`scene.yaml`) is dawn in a Highland glen with ruined crofts, from
+The scene (`scene.yaml`) is dawn in a Highland glen with ruined crofts, in the
+surreal, animated, illustrated look Reuben chose (not live action), from
 Deed to the Glen. Image-to-video models all start from the same SD 1.5
 keyframe (`bench.py keyframe`). Text-to-video models get the prompt alone.
 
