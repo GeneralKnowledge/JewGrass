@@ -11,10 +11,10 @@ style: >-
 negative: >-
   text, letters, words, watermark, signature, logo, photo, photorealistic, 3d render,
   blurry, deformed, ugly, extra limbs
-# the laird is a made-up character (never a real person): purple tweed suit, top hat
+# the laird is a made-up character (never a real person): pale hair, purple suit, gold top hat, bow tie
 shots:
 - line: I own the glen, own the loch
-  prompt: a colossal laird in a purple tweed suit and top hat, as tall as the mountains, arms spread wide over the whole glen, seen from below, tiny crofts and a loch at his feet
+  prompt: a colossal pale-haired laird in a purple suit, gold top hat and bow tie, as tall as the mountains, arms spread wide over the whole glen, seen from below, tiny crofts and a loch at his feet
   camera: push            # push | pull | pan-left | pan-right | rise
   text_at: top            # where the sung words sit: top | bottom
 - line: Own the pier and the parish clock
