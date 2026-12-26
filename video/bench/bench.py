@@ -219,6 +219,21 @@ def chunk_feed_forward(torch, module, tokens=1024):
         m.forward = fwd
 
 
+def free_denoiser(torch, pipe):
+    """After the last step, drop the transformer/UNet weights from the GPU so the VAE decode
+    has the card (LTX finished all 40 steps at 512x288, then ran out of memory decoding
+    with the 4.5 GB transformer still resident). Storage is freed in place because the
+    pipelines keep their own references to the model until __call__ returns."""
+    for n in ("transformer", "transformer_2", "unet"):
+        m = getattr(pipe, n, None)
+        if m is None:
+            continue
+        for t in list(m.parameters()) + list(m.buffers()):
+            t.data = torch.empty(0, dtype=t.dtype, device="cpu")
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
 def place(torch, pipe, names, device, storage, whole=False):
     """Put each video-stage component on the GPU in the cheapest way that fits.
     The VAE is always fp32 (small, and decoding is where 16-bit maths breaks)."""
@@ -324,6 +339,8 @@ def run_model(name, device, smoke, cont=False, embed_only=False):
         last[0] = now
         res.d.update(meter.snapshot())
         res.save()
+        if device == "cuda" and i + 1 >= (getattr(pipe, "num_timesteps", None) or cfg["steps"]):
+            free_denoiser(torch, pipe)
         return kw
 
     fp32 = torch.float32
