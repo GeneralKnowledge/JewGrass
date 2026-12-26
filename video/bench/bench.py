@@ -201,6 +201,24 @@ def stream_to_gpu(torch, module, device, leaf=False):
                                offload_type="block_level", num_blocks_per_group=1)
 
 
+def chunk_feed_forward(torch, module, tokens=1024):
+    """Run every FeedForward in `module` over the sequence `tokens` at a time.
+    The FF is per token, so the result is identical; only the 4x-wide fp32
+    intermediate shrinks (CogVideoX-2B and LTX ran out of the 6 GB card there,
+    and their blocks have no built-in set_chunk_feed_forward)."""
+    from diffusers.models.attention import FeedForward
+    for m in module.modules():
+        if not isinstance(m, FeedForward):
+            continue
+        orig = m.forward
+
+        def fwd(hidden_states, *a, _orig=orig, **k):
+            if hidden_states.dim() != 3 or hidden_states.shape[1] <= tokens:
+                return _orig(hidden_states, *a, **k)
+            return torch.cat([_orig(h, *a, **k) for h in hidden_states.split(tokens, dim=1)], dim=1)
+        m.forward = fwd
+
+
 def place(torch, pipe, names, device, storage, whole=False):
     """Put each video-stage component on the GPU in the cheapest way that fits.
     The VAE is always fp32 (small, and decoding is where 16-bit maths breaks)."""
@@ -218,6 +236,8 @@ def place(torch, pipe, names, device, storage, whole=False):
                         pass
         elif storage is not torch.float32:
             widen_on_gpu(torch, m, storage)
+        if n == "transformer":
+            chunk_feed_forward(torch, m)
         if device == "cpu":
             continue
         if whole and n != "vae":  # the VAE streams: it is only needed once, at the end
