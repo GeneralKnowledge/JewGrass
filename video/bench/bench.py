@@ -20,9 +20,9 @@ How the models are made to fit (see README.md for why):
     before it runs, which halves their memory (the laptop has 8 GB of RAM);
   * models up to ~4 GB in 16-bit sit whole on the GPU (`whole`); bigger ones
     stream from RAM to the GPU block by block (diffusers group offloading);
-  * the T5-class text encoders (9-11 GB) are run once in the cloud by
-    `bench.py embed MODEL`; the laptop loads the saved prompt embeddings from
-    embeds/ and never loads those encoders.
+  * the T5-class text encoders (9-11 GB) run on the CPU within a small RAM
+    budget, the rest read from disk layer by layer; the prompt embeddings are
+    cached in $BENCH_OUT/embeds/ so each prompt is encoded once. All local.
 """
 import argparse
 import gc
@@ -279,8 +279,13 @@ def encode_on_cpu(torch, pipe_cls, repo, enc_names, encode, storage):
     1060 lacks it), and the 13B-class encoders would not fit in RAM as fp32."""
     kw = {k: None for k in ("transformer", "unet", "vae", "image_encoder", "motion_adapter", "transformer_2",
                             "image_processor", "feature_extractor") if k in pipe_cls.__init__.__code__.co_varnames}
+    budget = os.environ.get("BENCH_ENC_RAM", "3GiB")
     for n in enc_names:
-        kw[n] = load_sub(repo, n, storage).eval()
+        # Within a small RAM budget: the layers that don't fit stay on disk (accelerate offload)
+        # and are read in one at a time while the prompt is encoded. Slow, but it runs locally in
+        # 8 GB with a 9-11 GB text encoder.
+        kw[n] = load_sub(repo, n, storage, device_map="auto", max_memory={"cpu": budget},
+                         offload_folder=os.path.join(OUT, "offload", n), offload_state_dict=True).eval()
     pipe = pipe_cls.from_pretrained(repo, **kw)
     with torch.no_grad():
         out = encode(pipe)
@@ -299,7 +304,8 @@ def embed_key():
 
 
 def embed_path(name):
-    return os.path.join(HERE, "embeds", f"{name}.pt")
+    """Prompt embeddings are computed on this machine (`bench.py embed MODEL`) and cached with the results."""
+    return os.path.join(OUT, "embeds", f"{name}.pt")
 
 
 def run_model(name, device, smoke, cont=False, embed_only=False):
@@ -453,10 +459,13 @@ def run_model(name, device, smoke, cont=False, embed_only=False):
         saved = torch.load(embed_path(name)) if os.path.exists(embed_path(name)) else None
         if saved and saved["key"] == embed_key():
             embeds = {k: (v.float() if v.is_floating_point() else v) for k, v in saved["embeds"].items()}
-            res.d["text_encoder"] = "precomputed (embeds/)"
-        else:  # no saved embeddings for this prompt: encode here (needs ~11 GB RAM for T5-class encoders)
+            res.d["text_encoder"] = "cached from an earlier local encode"
+        else:  # no saved embeddings for this prompt yet: encode now, on this machine, and keep them
             embeds = encode_on_cpu(torch, P, cfg["repo"], enc_names, enc, torch.bfloat16)
-            res.d["text_encoder"] = "encoded on this machine's CPU"
+            os.makedirs(os.path.dirname(embed_path(name)), exist_ok=True)
+            torch.save({"key": embed_key(), "embeds": {k: (v.to(torch.bfloat16) if v.is_floating_point() else v)
+                                                       for k, v in embeds.items()}}, embed_path(name))
+            res.d["text_encoder"] = "encoded on this machine's CPU (disk offload)"
         res.d["times_s"]["text_encode"] = round(time.time() - t0, 1)
         res.d.update(meter.snapshot())
         res.save()
@@ -581,7 +590,7 @@ def main():
         fetch(a.model)
     elif a.cmd == "keyframe":
         keyframe(device)
-    elif a.cmd == "embed":  # in the cloud: save prompt embeddings so the laptop skips the big text encoder
+    elif a.cmd == "embed":  # encode the prompt once, on this machine's CPU, and cache the embeddings
         run_model(a.model, "cpu", False, embed_only=True)
     elif a.cmd == "run":
         name = a.model
