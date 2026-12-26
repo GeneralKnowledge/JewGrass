@@ -55,7 +55,7 @@ MODELS = {
         steps=40, guidance=3.0, store="bf16", whole=True),
     "cogvideox-2b": dict(
         what="CogVideoX 2B (text-to-video; the 2B has no image-to-video)",
-        repo="zai-org/CogVideoX-2b", kind="t2v", width=720, height=480, frames=49, fps=8,
+        repo="zai-org/CogVideoX-2b", kind="t2v", width=512, height=320, frames=49, fps=8,  # 720x480 ran out of GPU memory in attention
         steps=50, guidance=6.0, store="bf16", whole=True),
     "wan21-1.3b": dict(
         what="Wan 2.1 T2V 1.3B (text-to-video)",
