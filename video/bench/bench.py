@@ -179,11 +179,17 @@ def widen_on_gpu(torch, module, storage):
     apply_layerwise_casting(module, storage_dtype=storage, compute_dtype=torch.float32, skip_modules_pattern=())
 
 
-def stream_to_gpu(torch, module, device):
-    """Group offloading: the model lives in RAM and moves to the GPU a block at a time."""
+def stream_to_gpu(torch, module, device, leaf=False):
+    """Group offloading: the model lives in RAM and moves to the GPU a block at a time.
+    leaf=True gives every layer its own hook; needed for VAEs, whose tiled encode/decode
+    calls inner modules directly and bypasses the block-level hooks."""
     from diffusers.hooks import apply_group_offloading
-    apply_group_offloading(module, onload_device=torch.device(device), offload_device=torch.device("cpu"),
-                           offload_type="block_level", num_blocks_per_group=1)
+    if leaf:
+        apply_group_offloading(module, onload_device=torch.device(device), offload_device=torch.device("cpu"),
+                               offload_type="leaf_level")
+    else:
+        apply_group_offloading(module, onload_device=torch.device(device), offload_device=torch.device("cpu"),
+                               offload_type="block_level", num_blocks_per_group=1)
 
 
 def place(torch, pipe, names, device, storage, whole=False):
@@ -208,7 +214,7 @@ def place(torch, pipe, names, device, storage, whole=False):
         if whole and n != "vae":  # the VAE streams: it is only needed once, at the end
             m.to(device)
         else:
-            stream_to_gpu(torch, m, device)
+            stream_to_gpu(torch, m, device, leaf=(n == "vae"))
 
 
 def load_sub(repo, sub, dtype, **more):
