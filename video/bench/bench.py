@@ -434,6 +434,8 @@ def run_model(name, device, smoke, cont=False, embed_only=False):
             torch.cuda.reset_peak_memory_stats()
         t1 = time.time()
         g = dict(guidance_scale=cfg["guidance"])
+        # precomputed embeddings load on the CPU; the pipelines pass them to the model as given
+        embeds = {k: (v.to(device) if hasattr(v, "to") else v) for k, v in embeds.items()}
         out = pipe(prompt=None, num_inference_steps=cfg["steps"], generator=gen,
                    callback_on_step_end=on_step, **g, **call, **embeds)
         frames = out.frames[0]
