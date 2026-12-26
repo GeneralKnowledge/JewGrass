@@ -1,0 +1,49 @@
+# Deed to the Glen, last chorus (3:01-3:31): one shot per sung line, cut where the line starts.
+# Look: the Natural Capital album's visual identity (style below), surreal and illustrated.
+song: deed-to-the-glen            # audio, lyrics and word timings from video/songs/<song>/
+start: 181.0                      # seconds into the song
+end: 211.2
+size: [768, 448]                  # keyframe size (SD 1.5); the video is rendered at 1280x720
+seed: 1707
+style: >-
+  surreal hand-painted Scottish folk-art storybook illustration, bold ink outlines,
+  rich violet, gold and moss green palette, swirling painted sky, psychedelic, detailed
+negative: >-
+  text, letters, words, watermark, signature, logo, photo, photorealistic, 3d render,
+  blurry, deformed, ugly, extra limbs
+# the laird is a made-up character (never a real person): pale hair, purple suit, gold top hat, bow tie
+shots:
+- line: I own the glen, own the loch
+  prompt: the pale-haired laird in a purple suit and gold top hat, waist up, arms spread wide, the glen and loch small far below him
+  seed: 1708              # picked from 4 candidates (the only one with the laird in it)
+  camera: push            # push | pull | pan-left | pan-right | rise
+  text_at: top            # where the sung words sit: top | bottom
+- line: Own the pier and the parish clock
+  prompt: an old wooden pier on a still loch and a white parish church clock tower with a golden clock face, hills behind
+  camera: pan-right
+  text_at: top
+- line: You pay for parking at your granny's hill
+  prompt: an old parking meter standing alone on a heather hillside beside a tiny white croft cottage, a winding road, glowing meter
+  camera: push
+  text_at: top
+- line: Sell you back the dram from your granddad's still
+  prompt: a gleaming copper whisky pot still, close-up, copper pipes and coils, inside a roofless ruined stone cottage, a glass of golden whisky on an old barrel
+  camera: rise
+  text_at: top
+- line: You pay for parking at your granny's hill
+  prompt: red and white striped parking barrier gates blocking a narrow road over a purple heather hill, a small whitewashed croft cottage behind the barrier
+  camera: pan-left
+  text_at: top
+- line: Sell you back the dram from your granddad's still
+  prompt: close-up of rows of glowing amber whisky bottles on a red velvet shelf with gold trim, luxury, copper stills in the background
+  camera: push
+  text_at: bottom
+- line: You pay for parking at your granny's hill
+  prompt: a car park, white parking bays and yellow road markings painted across a heather hillside, one tiny croft cottage, mountains
+  seed: 2315              # picked from 4: the road up granny's hill, with painted road lines
+  camera: pull
+  text_at: top
+- line: Sell you back the dram from your granddad's still
+  prompt: the faceless laird in a top hat raising a glass of whisky in a toast on a hilltop at sunset above the glen
+  camera: push
+  text_at: top
