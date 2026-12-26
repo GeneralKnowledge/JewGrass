@@ -11,6 +11,7 @@ PY=~/band/tools/videobench/.venv/bin/python
 export HF_HOME=${HF_HOME:-~/band/models/hf} HF_HUB_DISABLE_XET=1 TOKENIZERS_PARALLELISM=false
 export BENCH_OUT=${BENCH_OUT:-~/band/videobench}
 export OMP_NUM_THREADS=8 MKL_NUM_THREADS=8
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # less wasted GPU memory between steps
 MEM=${BENCH_MEM:-6G}       # RAM cap for one model (the laptop has 8 GB; heavy.sh's 6G default matches)
 HOURS=${BENCH_HOURS:-2.5}
 MODELS=("$@"); [ ${#MODELS[@]} -eq 0 ] && MODELS=(animatediff ltx cogvideox-2b wan21-1.3b wan22-5b framepack)

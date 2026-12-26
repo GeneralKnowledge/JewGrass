@@ -322,6 +322,13 @@ def run_model(name, device, smoke, cont=False, embed_only=False):
         # encoder's dtype, and they must reach the UNet as fp32)
         pipe.text_encoder.float().to(device)
         place(torch, pipe, ["unet", "vae"], device, storage, cfg.get("whole", False))
+        # 16 frames x 2 (guidance) through each feed-forward layer at once needed 1.8 GB more than the
+        # 6 GB card had: run the feed-forwards in chunks and the attention in slices instead
+        pipe.unet.enable_forward_chunking(chunk_size=1, dim=1)
+        try:
+            pipe.enable_attention_slicing()
+        except Exception:
+            pass
         res.d["times_s"]["load"] = round(time.time() - t0, 1)
         t1 = time.time()
         frames = pipe(prompt=prompt, negative_prompt=neg, num_frames=F, width=W, height=H,
