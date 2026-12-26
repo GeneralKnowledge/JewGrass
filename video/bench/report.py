@@ -68,7 +68,7 @@ def main(out, models, order):
         a, b = os.path.join(out, n, "clip.mp4"), os.path.join(out, n + "-cont", "clip.mp4")
         if os.path.exists(a) and os.path.exists(b):
             j = os.path.join(out, n, "continued.mp4")
-            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", a, "-i", b, "-filter_complex",
+            subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", a, "-i", b, "-filter_complex",
                             "[0:v][1:v]concat=n=2:v=1[v]", "-map", "[v]", "-c:v", "libx264", "-crf", "20",
                             "-pix_fmt", "yuv420p", j], check=False)
             conts.append(n)
@@ -112,6 +112,6 @@ def main(out, models, order):
         names = [f"[v{k}]" for k in range(n)] + (["[vpad]"] if n % 2 else [])
         layout = "|".join(f"{(i % cols) * 640}_{(i // cols) * 360}" for i in range(cols * rows_n))
         graph = ";".join(filt) + f";{''.join(names)}xstack=inputs={cols * rows_n}:layout={layout}[out]"
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *ins, "-filter_complex", graph, "-map", "[out]",
+    subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", *ins, "-filter_complex", graph, "-map", "[out]",
                     "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", os.path.join(out, "compare.mp4")],
                    check=False)

@@ -490,7 +490,7 @@ def run_sd_interp(device, smoke):
     seconds = cfg["frames"] / cfg["fps"]
     key_fps = (K - 1) / seconds
     mp4 = os.path.join(res.dir, "clip.mp4")
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", f"{key_fps:.4f}", "-i",
+    subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-framerate", f"{key_fps:.4f}", "-i",
                     os.path.join(kd, "%03d.png"), "-vf",
                     f"minterpolate=fps={cfg['fps']}:mi_mode=mci:mc_mode=aobmc:vsbmc=1,format=yuv420p",
                     "-c:v", "libx264", "-crf", "18", mp4], check=True)
