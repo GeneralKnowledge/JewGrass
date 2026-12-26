@@ -1,0 +1,44 @@
+{
+ "model": "cogvideox-2b",
+ "what": "CogVideoX 2B (text-to-video; the 2B has no image-to-video)",
+ "status": "oom",
+ "started": "2026-12-26 13:55:12",
+ "settings": {
+  "kind": "t2v",
+  "width": 720,
+  "height": 480,
+  "frames": 49,
+  "fps": 8,
+  "steps": 50,
+  "guidance": 6.0,
+  "store": "bf16"
+ },
+ "times_s": {
+  "text_encode": 365.6,
+  "load": 96.6
+ },
+ "step_s": [],
+ "env": {
+  "python": "3.12.3",
+  "torch": "2.10.0+cu126",
+  "cpu_threads": 12,
+  "host": "create",
+  "diffusers": "0.43.0",
+  "transformers": "5.27.1",
+  "ram_total_mb": 7782,
+  "gpu": "NVIDIA GeForce GTX 1060 with Max-Q Design",
+  "vram_total_mb": 6066,
+  "compute_capability": "6.1",
+  "cuda": "12.6"
+ },
+ "text_encoder": "encoded on this machine's CPU (disk offload)",
+ "rss_peak_mb": 4380,
+ "ram_min_available_mb": 4498,
+ "vram_torch_peak_mb": 3622,
+ "vram_reserved_peak_mb": 3626,
+ "vram_smi_peak_mb": 3704,
+ "transformer_load": "straight to GPU",
+ "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 262.00 MiB. GPU 0 has a total capacity of 5.92 GiB of which 248.50 MiB is free. Including non-PyTorch memory, this process has 5.67 GiB memory in use. Of the allocated memory 5.10 GiB is allocated by PyTorch, and 507.69 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+ "traceback": "ython3.12/site-packages/diffusers/pipelines/cogvideo/pipeline_cogvideox.py\", line 731, in __call__\n    noise_pred = self.transformer(\n                 ^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1776, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1787, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/diffusers/utils/peft_utils.py\", line 352, in wrapper\n    result = forward_fn(self, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/diffusers/models/transformers/cogvideox_transformer_3d.py\", line 445, in forward\n    hidden_states, encoder_hidden_states = block(\n                                           ^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1776, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1787, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/diffusers/models/transformers/cogvideox_transformer_3d.py\", line 135, in forward\n    attn_hidden_states, attn_encoder_hidden_states = self.attn1(\n                                                     ^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1776, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1787, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/diffusers/models/attention_processor.py\", line 607, in forward\n    return self.processor(\n           ^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/diffusers/models/attention_processor.py\", line 2305, in __call__\n    query = attn.norm_q(query)\n            ^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1776, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1787, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/normalization.py\", line 229, in forward\n    return F.layer_norm(\n           ^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/functional.py\", line 2935, in layer_norm\n    return torch.layer_norm(\n           ^^^^^^^^^^^^^^^^^\ntorch.OutOfMemoryError: CUDA out of memory. Tried to allocate 262.00 MiB. GPU 0 has a total capacity of 5.92 GiB of which 248.50 MiB is free. Including non-PyTorch memory, this process has 5.67 GiB memory in use. Of the allocated memory 5.10 GiB is allocated by PyTorch, and 507.69 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)\n",
+ "finished": "2026-12-26 14:04:35"
+}

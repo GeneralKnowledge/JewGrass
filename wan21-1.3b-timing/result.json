@@ -1,0 +1,49 @@
+{
+ "model": "wan21-1.3b",
+ "what": "Wan 2.1 T2V 1.3B (text-to-video)",
+ "status": "killed",
+ "started": "2026-12-26 08:48:16",
+ "settings": {
+  "kind": "t2v",
+  "width": 832,
+  "height": 480,
+  "frames": 81,
+  "fps": 16,
+  "steps": 30,
+  "guidance": 5.0,
+  "store": "bf16"
+ },
+ "times_s": {
+  "text_encode": 5.9,
+  "load": 487.3
+ },
+ "step_s": [
+  1145.03,
+  478.37,
+  481.75,
+  477.23
+ ],
+ "env": {
+  "python": "3.12.3",
+  "torch": "2.10.0+cu126",
+  "cpu_threads": 12,
+  "host": "create",
+  "diffusers": "0.43.0",
+  "transformers": "5.27.1",
+  "ram_total_mb": 7782,
+  "gpu": "NVIDIA GeForce GTX 1060 with Max-Q Design",
+  "vram_total_mb": 6066,
+  "compute_capability": "6.1",
+  "cuda": "12.6"
+ },
+ "text_encoder": "precomputed (embeds/)",
+ "rss_peak_mb": 5474,
+ "ram_min_available_mb": 5114,
+ "vram_torch_peak_mb": 5837,
+ "vram_reserved_peak_mb": 5948,
+ "vram_smi_peak_mb": 6054,
+ "transformer_load": "straight to GPU",
+ "error": "KeyboardInterrupt: ",
+ "traceback": "Traceback (most recent call last):\n  File \"/home/red/band/videobench-src/video/bench/bench.py\", line 540, in main\n    else:\n        ^^\n  File \"/home/red/band/videobench-src/video/bench/bench.py\", line 448, in run_model\n    extra = {n: None for n in enc_names}\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/diffusers/pipelines/wan/pipeline_wan.py\", line 631, in __call__\n    noise_uncond = current_model(\n                   ^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1776, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1787, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/diffusers/utils/peft_utils.py\", line 352, in wrapper\n    result = forward_fn(self, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/diffusers/models/transformers/transformer_wan.py\", line 704, in forward\n    hidden_states = block(hidden_states, encoder_hidden_states, timestep_proj, rotary_emb)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1776, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1787, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/diffusers/models/transformers/transformer_wan.py\", line 501, in forward\n    ff_output = self.ffn(norm_hidden_states)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1776, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1787, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/diffusers/models/attention.py\", line 1747, in forward\n    hidden_states = module(hidden_states)\n                    ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1776, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1787, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/diffusers/models/activations.py\", line 86, in forward\n    hidden_states = self.gelu(hidden_states)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/red/band/tools/videobench/.venv/lib/python3.12/site-packages/diffusers/models/activations.py\", line 82, in gelu\n    return F.gelu(gate, approximate=self.approximate)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nKeyboardInterrupt\n",
+ "finished": "2026-12-26 09:37:21"
+}
