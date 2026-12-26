@@ -11,10 +11,10 @@ style: >-
 negative: >-
   text, letters, words, watermark, signature, logo, photo, photorealistic, 3d render,
   blurry, deformed, ugly, extra limbs
-# the laird is never a real person: a faceless figure in tweed and a top hat
+# the laird is a made-up character (never a real person): purple tweed suit, top hat
 shots:
 - line: I own the glen, own the loch
-  prompt: a giant faceless laird in a tweed suit and top hat towering over a Highland glen and loch, arms spread wide, tiny crofts below
+  prompt: a colossal laird in a purple tweed suit and top hat, as tall as the mountains, arms spread wide over the whole glen, seen from below, tiny crofts and a loch at his feet
   camera: push            # push | pull | pan-left | pan-right | rise
   text_at: top            # where the sung words sit: top | bottom
 - line: Own the pier and the parish clock
@@ -26,19 +26,19 @@ shots:
   camera: push
   text_at: top
 - line: Sell you back the dram from your granddad's still
-  prompt: an old copper whisky still inside a ruined stone croft, golden light through the broken roof, a single glass of whisky
+  prompt: a gleaming copper whisky pot still, close-up, copper pipes and coils, inside a roofless ruined stone cottage, a glass of golden whisky on an old barrel
   camera: rise
   text_at: top
 - line: You pay for parking at your granny's hill
-  prompt: rows of red and white parking barriers marching across a purple heather hill, a lone old croft cottage in the middle
+  prompt: red and white striped parking barrier gates blocking a narrow road over a purple heather hill, a small whitewashed croft cottage behind the barrier
   camera: pan-left
   text_at: top
 - line: Sell you back the dram from your granddad's still
-  prompt: a grand distillery shop window full of glowing whisky bottles on velvet, copper stills and steam behind the glass
+  prompt: close-up of rows of glowing amber whisky bottles on a red velvet shelf with gold trim, luxury, copper stills in the background
   camera: push
   text_at: bottom
 - line: You pay for parking at your granny's hill
-  prompt: a wide Highland glen painted over with yellow parking bay lines, one small croft cottage, mountains and a swirling sky
+  prompt: a huge empty car park with bright yellow painted parking bay lines on tarmac covering a Highland hillside, one tiny croft cottage, mountains and a swirling sky
   camera: pull
   text_at: top
 - line: Sell you back the dram from your granddad's still
