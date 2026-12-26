@@ -15,6 +15,7 @@ negative: >-
 shots:
 - line: I own the glen, own the loch
   prompt: the pale-haired laird in a purple suit and gold top hat, waist up, arms spread wide, the glen and loch small far below him
+  seed: 1708              # picked from 4 candidates (the only one with the laird in it)
   camera: push            # push | pull | pan-left | pan-right | rise
   text_at: top            # where the sung words sit: top | bottom
 - line: Own the pier and the parish clock
@@ -39,6 +40,7 @@ shots:
   text_at: bottom
 - line: You pay for parking at your granny's hill
   prompt: a car park, white parking bays and yellow road markings painted across a heather hillside, one tiny croft cottage, mountains
+  seed: 2315              # picked from 4: the road up granny's hill, with painted road lines
   camera: pull
   text_at: top
 - line: Sell you back the dram from your granddad's still
