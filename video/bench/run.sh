@@ -20,7 +20,7 @@ mkdir -p "$BENCH_OUT"
 LOG="$BENCH_OUT/bench.log"
 low() {  # low priority, RAM-capped, killed first if memory runs out
   systemd-run --user --scope --quiet -p MemoryMax="$MEM" -p MemorySwapMax=4G -p CPUQuota=700% \
-    nice -n 15 ionice -c3 "$@"
+    nice -n 15 ionice -c2 -n7 "$@"
 }
 {
 echo "== $(date) machine"; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; free -g | head -2; df -h "$HF_HOME" 2>/dev/null | tail -1 || df -h ~ | tail -1
