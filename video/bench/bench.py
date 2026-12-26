@@ -273,6 +273,61 @@ def load_sub(repo, sub, dtype, **more):
     return C.from_pretrained(repo, subfolder=sub, **kw, **more)
 
 
+def converted_copy(repo, sub, dtype):
+    """A one-time copy of a pipeline component's weights in `dtype`, in ~1 GB shards, made one
+    tensor at a time. Some text encoders ship as fp32 (LTX's T5 is 19 GB): loading those under
+    the laptop's RAM cap means converting in memory while the cap evicts the files being read,
+    which thrashes for hours. From a copy already in the right dtype the loader can leave the
+    layers that don't fit on disk and read them in place. Returns the folder to load from."""
+    import glob
+    import shutil
+    from huggingface_hub import snapshot_download
+    from safetensors import safe_open
+    from safetensors.torch import save_file
+    src = os.path.join(snapshot_download(repo, allow_patterns=[f"{sub}/*"]), sub)
+    files = sorted(glob.glob(os.path.join(src, "*.safetensors")))
+    import torch
+    on_disk = {"BF16": torch.bfloat16, "F16": torch.float16, "F32": torch.float32}
+    with safe_open(files[0], "pt") as f:
+        biggest = max(f.keys(), key=lambda k: f.get_slice(k).get_shape() and
+                      __import__("math").prod(f.get_slice(k).get_shape()))
+        if on_disk.get(f.get_slice(biggest).get_dtype()) == dtype:
+            return src  # already stored in the right dtype
+    tag = str(dtype).split(".")[-1]
+    dst = os.path.join(os.environ.get("BENCH_CONVERTED", os.path.expanduser("~/band/models/converted")),
+                       repo.replace("/", "--"), f"{sub}-{tag}")
+    if os.path.exists(os.path.join(dst, "model.safetensors.index.json")):
+        return dst
+    os.makedirs(dst, exist_ok=True)
+    for extra in os.listdir(src):
+        if not extra.endswith(".safetensors") and not extra.endswith(".index.json"):
+            shutil.copy(os.path.join(src, extra), dst)
+    weight_map, part, size, n = {}, {}, 0, 0
+
+    def flush():
+        nonlocal part, size, n
+        if part:
+            n += 1
+            name = f"model-{n:05d}.safetensors"
+            save_file(part, os.path.join(dst, name), metadata={"format": "pt"})
+            weight_map.update({k: name for k in part})
+            part, size = {}, 0
+            gc.collect()
+    for fn in files:
+        with safe_open(fn, "pt") as f:
+            for k in f.keys():
+                t = f.get_tensor(k)
+                t = t.to(dtype) if t.is_floating_point() else t
+                part[k] = t.contiguous()
+                size += t.numel() * t.element_size()
+                if size > 2**30:
+                    flush()
+    flush()
+    json.dump({"metadata": {}, "weight_map": weight_map},
+              open(os.path.join(dst, "model.safetensors.index.json"), "w"))
+    return dst
+
+
 def encode_on_cpu(torch, pipe_cls, repo, enc_names, encode, storage):
     """Run only the text encoder(s), on the CPU, and return the embeddings.
     They stay 16-bit and compute in bf16 there: the CPU has bf16 maths (only the
@@ -284,8 +339,13 @@ def encode_on_cpu(torch, pipe_cls, repo, enc_names, encode, storage):
         # Within a small RAM budget: the layers that don't fit stay on disk (accelerate offload)
         # and are read in one at a time while the prompt is encoded. Slow, but it runs locally in
         # 8 GB with a 9-11 GB text encoder.
-        kw[n] = load_sub(repo, n, storage, device_map="auto", max_memory={"cpu": budget},
-                         offload_folder=os.path.join(OUT, "offload", n), offload_state_dict=True).eval()
+        import importlib
+        from huggingface_hub import hf_hub_download
+        lib, cls = json.load(open(hf_hub_download(repo, "model_index.json")))[n]
+        C = getattr(importlib.import_module(lib), cls)
+        kw[n] = C.from_pretrained(converted_copy(repo, n, storage), dtype=storage, device_map="auto",
+                                  max_memory={"cpu": budget},
+                                  offload_folder=os.path.join(OUT, "offload", n)).eval()
     pipe = pipe_cls.from_pretrained(repo, **kw)
     with torch.no_grad():
         out = encode(pipe)
