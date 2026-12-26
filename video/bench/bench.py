@@ -178,6 +178,15 @@ def widen_on_gpu(torch, module, storage):
                 m._buffers[name] = b.float()
     apply_layerwise_casting(module, storage_dtype=storage, compute_dtype=torch.float32, skip_modules_pattern=())
 
+    # Some models cast their input to the layer's *stored* dtype first (Wan's time embedder does
+    # `timestep.to(next(parameters()).dtype)`), which is 16-bit here; widen such inputs to fp32 too.
+    def to_fp32(_m, args):
+        return tuple(a.float() if torch.is_tensor(a) and a.dtype in (torch.bfloat16, torch.float16) else a
+                     for a in args)
+    for m in module.modules():
+        if isinstance(m, CASTED):
+            m.register_forward_pre_hook(to_fp32)
+
 
 def stream_to_gpu(torch, module, device, leaf=False):
     """Group offloading: the model lives in RAM and moves to the GPU a block at a time.
