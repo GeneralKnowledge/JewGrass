@@ -40,19 +40,23 @@ step, so the report can estimate a full clip.
 Downloads total roughly 150 GB, mostly the text encoders, which are stored in
 fp32: Wan's is 22 GB. Weights go to `~/band/models/hf` (`HF_HOME`).
 
-## How the models fit a 6 GB Pascal card
+## How the models fit a 6 GB Pascal card and 8 GB of RAM
 
 - **All GPU maths in fp32.** Pascal has no bf16, and fp16 runs at 1/64 speed
   (ACE-Step also got NaNs from fp16 on this card).
-- **The text encoder runs first, on the CPU, in bf16**, and is freed before
-  the video model loads. Through the pipeline loader, transformers ignores
-  the dtype and loads it as fp32, which is 22 GB for Wan, so `load_sub` loads
-  the encoders directly.
-- **The video model streams from RAM to the GPU one block at a time**
-  (diffusers group offloading), and the VAE decodes in tiles.
-- **FramePack** is 13B (26 GB in bf16, which can't be stored as fp32 in RAM):
-  it stays bf16 in RAM and each layer is widened to fp32 on the GPU just before
-  it runs (`widen_on_gpu`).
+- **Weights stay 16-bit** and each layer is widened to fp32 just before it
+  runs (`widen_on_gpu`). The first laptop attempt loaded AnimateDiff in fp32
+  and stalled in swap on the 8 GB laptop.
+- **Models of about 4 GB or less in 16-bit sit whole on the GPU** (`whole` in
+  `MODELS`). The bigger ones (Wan 2.2, FramePack) stream from RAM a block at a
+  time. The VAE is fp32, streamed, and decodes in tiles.
+- **The T5-class text encoders (9 to 11 GB) never load on the laptop.**
+  `bench.py embed MODEL` runs them once in the cloud and saves the prompt
+  embeddings in `embeds/` (a few MB, keyed to the exact prompt). If the prompt
+  changes, run it again; otherwise the laptop would have to encode the prompt
+  itself, slowly, in swap.
+- Through the pipeline loader, transformers ignores the dtype and loads text
+  encoders as fp32, so `load_sub` loads them directly.
 
 Expect FramePack to be very slow or to fail on this card: its README lists
 RTX 30, 40 and 50 only, and says GTX 10-series is untested. That is still a

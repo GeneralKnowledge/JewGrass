@@ -16,10 +16,13 @@ How the models are made to fit (see README.md for why):
     ACE-Step work also got NaNs from fp16 on this card);
   * the text encoder runs first, on the CPU, then is thrown away, so the text
     encoder and the video model are never in RAM together;
-  * the video model streams from RAM to the GPU block by block (diffusers group
-    offloading); weights stay in their file's 16-bit format in RAM and are
-    widened to fp32 on the GPU, layer by layer, only where fp32 would not fit
-    in RAM (FramePack, and the text encoders).
+  * weights stay 16-bit and each layer is widened to fp32 on the GPU just
+    before it runs, which halves their memory (the laptop has 8 GB of RAM);
+  * models up to ~4 GB in 16-bit sit whole on the GPU (`whole`); bigger ones
+    stream from RAM to the GPU block by block (diffusers group offloading);
+  * the T5-class text encoders (9-11 GB) are run once in the cloud by
+    `bench.py embed MODEL`; the laptop loads the saved prompt embeddings from
+    embeds/ and never loads those encoders.
 """
 import argparse
 import gc
@@ -45,23 +48,23 @@ MODELS = {
     "animatediff": dict(
         what="AnimateDiff v3 motion module on SD 1.5 (text-to-video, 16-frame windows stitched)",
         repo="stable-diffusion-v1-5/stable-diffusion-v1-5", adapter="guoyww/animatediff-motion-adapter-v1-5-3",
-        kind="t2v", width=512, height=288, frames=40, fps=8, steps=25, guidance=7.5, store="fp32"),
+        kind="t2v", width=512, height=288, frames=40, fps=8, steps=25, guidance=7.5, store="fp16", whole=True),
     "ltx": dict(
         what="LTX-Video 2B (image-to-video)",
         repo="Lightricks/LTX-Video", kind="i2v", width=768, height=416, frames=121, fps=24,
-        steps=40, guidance=3.0, store="fp32"),
+        steps=40, guidance=3.0, store="bf16", whole=True),
     "cogvideox-2b": dict(
         what="CogVideoX 2B (text-to-video; the 2B has no image-to-video)",
         repo="zai-org/CogVideoX-2b", kind="t2v", width=720, height=480, frames=49, fps=8,
-        steps=50, guidance=6.0, store="fp32"),
+        steps=50, guidance=6.0, store="bf16", whole=True),
     "wan21-1.3b": dict(
         what="Wan 2.1 T2V 1.3B (text-to-video)",
         repo="Wan-AI/Wan2.1-T2V-1.3B-Diffusers", kind="t2v", width=832, height=480, frames=81, fps=16,
-        steps=30, guidance=5.0, store="fp32"),
+        steps=30, guidance=5.0, store="bf16", whole=True),
     "wan22-5b": dict(
         what="Wan 2.2 TI2V 5B (image-to-video)",
         repo="Wan-AI/Wan2.2-TI2V-5B-Diffusers", kind="i2v", width=832, height=480, frames=121, fps=24,
-        steps=30, guidance=5.0, store="fp32"),
+        steps=30, guidance=5.0, store="bf16"),
     "framepack": dict(
         what="FramePack I2V (HunyuanVideo 13B, next-frame packing)",
         repo="hunyuanvideo-community/HunyuanVideo", transformer="lllyasviel/FramePackI2V_HY",
@@ -183,26 +186,29 @@ def stream_to_gpu(torch, module, device):
                            offload_type="block_level", num_blocks_per_group=1)
 
 
-def place(torch, pipe, names, device, storage):
-    """Put each video-stage component on the GPU in the cheapest way that fits."""
+def place(torch, pipe, names, device, storage, whole=False):
+    """Put each video-stage component on the GPU in the cheapest way that fits.
+    The VAE is always fp32 (small, and decoding is where 16-bit maths breaks)."""
     for n in names:
         m = getattr(pipe, n, None)
         if m is None:
             continue
-        if device == "cpu":
-            if storage is not torch.float32:
-                widen_on_gpu(torch, m, storage)
-            continue
-        if storage is not torch.float32 and n != "vae":
-            widen_on_gpu(torch, m, storage)
         if n == "vae":
+            m.float()
             for f in ("enable_tiling", "enable_slicing"):
                 if hasattr(m, f):
                     try:
                         getattr(m, f)()
                     except Exception:
                         pass
-        stream_to_gpu(torch, m, device)
+        elif storage is not torch.float32:
+            widen_on_gpu(torch, m, storage)
+        if device == "cpu":
+            continue
+        if whole and n != "vae":  # the VAE streams: it is only needed once, at the end
+            m.to(device)
+        else:
+            stream_to_gpu(torch, m, device)
 
 
 def load_sub(repo, sub, dtype):
@@ -236,7 +242,17 @@ def encode_on_cpu(torch, pipe_cls, repo, enc_names, encode, storage):
 
 # ---------------------------------------------------------------- the models
 
-def run_model(name, device, smoke, cont=False):
+def embed_key():
+    """Saved embeddings are only valid for the exact prompt and negative prompt."""
+    import hashlib
+    return hashlib.sha1((SCENE["prompt"] + "\0" + SCENE["negative"]).encode()).hexdigest()[:12]
+
+
+def embed_path(name):
+    return os.path.join(HERE, "embeds", f"{name}.pt")
+
+
+def run_model(name, device, smoke, cont=False, embed_only=False):
     import torch
     from PIL import Image
     from diffusers.utils import export_to_video
@@ -257,7 +273,7 @@ def run_model(name, device, smoke, cont=False):
     W, H, F = cfg["width"], cfg["height"], cfg["frames"]
     prompt, neg = SCENE["prompt"], SCENE["negative"]
     image = None
-    if cfg["kind"] == "i2v":
+    if cfg["kind"] == "i2v" and not embed_only:
         # a continuation starts from the last frame of this model's own first clip
         kp = os.path.join(OUT, tag, "last.png") if cont else os.path.join(OUT, "keyframe.png")
         if not os.path.exists(kp):
@@ -281,13 +297,16 @@ def run_model(name, device, smoke, cont=False):
 
     if name == "animatediff":
         from diffusers import AnimateDiffPipeline, DDIMScheduler, MotionAdapter
-        adapter = MotionAdapter.from_pretrained(cfg["adapter"], torch_dtype=fp32)
-        pipe = AnimateDiffPipeline.from_pretrained(cfg["repo"], motion_adapter=adapter, torch_dtype=fp32)
+        adapter = MotionAdapter.from_pretrained(cfg["adapter"], torch_dtype=storage)
+        pipe = AnimateDiffPipeline.from_pretrained(cfg["repo"], motion_adapter=adapter, torch_dtype=storage)
         pipe.scheduler = DDIMScheduler.from_config(pipe.scheduler.config, beta_schedule="linear",
                                                    clip_sample=False, timestep_spacing="linspace", steps_offset=1)
         if F > 16:
             pipe.enable_free_noise(context_length=16, context_stride=4)
-        place(torch, pipe, ["unet", "vae", "text_encoder"], device, fp32)
+        # CLIP is small: keep it plain fp32 (the pipeline casts the prompt embeddings to the text
+        # encoder's dtype, and they must reach the UNet as fp32)
+        pipe.text_encoder.float().to(device)
+        place(torch, pipe, ["unet", "vae"], device, storage, cfg.get("whole", False))
         res.d["times_s"]["load"] = round(time.time() - t0, 1)
         t1 = time.time()
         frames = pipe(prompt=prompt, negative_prompt=neg, num_frames=F, width=W, height=H,
@@ -338,7 +357,20 @@ def run_model(name, device, smoke, cont=False):
         else:
             raise SystemExit(f"unknown model {name}")
 
-        embeds = encode_on_cpu(torch, P, cfg["repo"], enc_names, enc, torch.bfloat16)
+        if embed_only:
+            e = encode_on_cpu(torch, P, cfg["repo"], enc_names, enc, torch.bfloat16)
+            os.makedirs(os.path.dirname(embed_path(name)), exist_ok=True)
+            torch.save({"key": embed_key(), "embeds": {k: (v.to(torch.bfloat16) if v.is_floating_point() else v)
+                                                       for k, v in e.items()}}, embed_path(name))
+            print("wrote", embed_path(name))
+            return
+        saved = torch.load(embed_path(name)) if os.path.exists(embed_path(name)) else None
+        if saved and saved["key"] == embed_key():
+            embeds = {k: (v.float() if v.is_floating_point() else v) for k, v in saved["embeds"].items()}
+            res.d["text_encoder"] = "precomputed (embeds/)"
+        else:  # no saved embeddings for this prompt: encode here (needs ~11 GB RAM for T5-class encoders)
+            embeds = encode_on_cpu(torch, P, cfg["repo"], enc_names, enc, torch.bfloat16)
+            res.d["text_encoder"] = "encoded on this machine's CPU"
         res.d["times_s"]["text_encode"] = round(time.time() - t0, 1)
         res.d.update(meter.snapshot())
         res.save()
@@ -357,10 +389,9 @@ def run_model(name, device, smoke, cont=False):
             extra["feature_extractor"] = SiglipImageProcessor.from_pretrained(cfg["image_encoder"],
                                                                               subfolder="feature_extractor")
             pipe = P.from_pretrained(cfg["repo"], torch_dtype=storage, **extra)
-            pipe.vae.to(fp32)
         else:
             pipe = P.from_pretrained(cfg["repo"], torch_dtype=storage, **extra)
-        place(torch, pipe, vid_names, device, storage)
+        place(torch, pipe, vid_names, device, storage, cfg.get("whole", False))
         res.d["times_s"]["load"] = round(time.time() - t0, 1)
         res.d.update(meter.snapshot())
         res.save()
@@ -434,7 +465,7 @@ def fetch(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["list", "fetch", "keyframe", "run", "report"])
+    ap.add_argument("cmd", choices=["list", "fetch", "keyframe", "run", "report", "embed"])
     ap.add_argument("model", nargs="?")
     ap.add_argument("--device", default=None)
     ap.add_argument("--smoke", action="store_true")
@@ -455,6 +486,8 @@ def main():
         fetch(a.model)
     elif a.cmd == "keyframe":
         keyframe(device)
+    elif a.cmd == "embed":  # in the cloud: save prompt embeddings so the laptop skips the big text encoder
+        run_model(a.model, "cpu", False, embed_only=True)
     elif a.cmd == "run":
         name = a.model
         try:
