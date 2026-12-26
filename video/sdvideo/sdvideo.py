@@ -39,7 +39,7 @@ def load(spec_path):
 
 # ---------------------------------------------------------------- keyframes (GPU)
 
-def keyframes(spec, device, only):
+def keyframes(spec, device, only, tries=0):
     import torch
     from diffusers import StableDiffusionImg2ImgPipeline, StableDiffusionPipeline
     model = spec.get("model", "stable-diffusion-v1-5/stable-diffusion-v1-5")
@@ -56,6 +56,21 @@ def keyframes(spec, device, only):
             continue
         seed = shot.get("seed", spec["seed"] + 101 * i)
         prompt = f'{shot["prompt"]}, {spec["style"]}'
+        if tries:  # candidates only: several seeds of the first picture, to choose from (set `seed:`)
+            cand = []
+            for s in range(seed, seed + tries):
+                g = torch.Generator("cpu").manual_seed(s)
+                img = t2i(prompt, negative_prompt=spec["negative"], width=w, height=h, num_inference_steps=steps,
+                          guidance_scale=spec.get("guidance", 7.5), generator=g).images[0]
+                cand.append((s, img))
+            sheet = Image.new("RGB", (w // 2 * len(cand), h // 2 + 30), (18, 16, 22))
+            d = ImageDraw.Draw(sheet)
+            for k, (s, img) in enumerate(cand):
+                sheet.paste(img.resize((w // 2, h // 2)), (k * w // 2, 30))
+                d.text((k * w // 2 + 8, 2), f"seed {s}", font=ImageFont.truetype(FONT, 24), fill=(235, 225, 200))
+            sheet.save(os.path.join(spec["out"], f"candidates-{i + 1:02d}.jpg"), quality=88)
+            print(f"shot {i + 1}: candidates", flush=True)
+            continue
         g = torch.Generator("cpu").manual_seed(seed)
         a = t2i(prompt, negative_prompt=spec["negative"], width=w, height=h, num_inference_steps=steps,
                 guidance_scale=spec.get("guidance", 7.5), generator=g).images[0]
@@ -67,7 +82,8 @@ def keyframes(spec, device, only):
                 num_inference_steps=steps, guidance_scale=spec.get("guidance", 7.5), generator=g).images[0]
         b.save(key_path(spec, i, "b"))
         print(f"shot {i + 1}/{len(spec['shots'])}: {shot['line']}", flush=True)
-    contact(spec)
+    if not tries:
+        contact(spec)
 
 
 def key_path(spec, i, ab):
@@ -241,13 +257,14 @@ def main():
     ap.add_argument("--only", default="", help="comma-separated shot numbers (1-based) to (re)make")
     ap.add_argument("--device", default=None)
     ap.add_argument("--preview", action="store_true", help="12 fps, fast encode")
+    ap.add_argument("--tries", type=int, default=0, help="keyframes: N seeds per shot as candidates only")
     a = ap.parse_args()
     spec = load(a.spec)
     if a.cmd == "keyframes":
         import torch
         dev = a.device or ("cuda" if torch.cuda.is_available() else "cpu")
         only = {int(x) - 1 for x in a.only.split(",") if x.strip()}
-        keyframes(spec, dev, only)
+        keyframes(spec, dev, only, a.tries)
     elif a.cmd == "contact":
         contact(spec)
     else:

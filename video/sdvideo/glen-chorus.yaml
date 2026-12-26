@@ -14,7 +14,7 @@ negative: >-
 # the laird is a made-up character (never a real person): pale hair, purple suit, gold top hat, bow tie
 shots:
 - line: I own the glen, own the loch
-  prompt: a colossal pale-haired laird in a purple suit, gold top hat and bow tie, as tall as the mountains, arms spread wide over the whole glen, seen from below, tiny crofts and a loch at his feet
+  prompt: the pale-haired laird in a purple suit and gold top hat, waist up, arms spread wide, the glen and loch small far below him
   camera: push            # push | pull | pan-left | pan-right | rise
   text_at: top            # where the sung words sit: top | bottom
 - line: Own the pier and the parish clock
@@ -38,7 +38,7 @@ shots:
   camera: push
   text_at: bottom
 - line: You pay for parking at your granny's hill
-  prompt: a huge empty car park with bright yellow painted parking bay lines on tarmac covering a Highland hillside, one tiny croft cottage, mountains and a swirling sky
+  prompt: a car park, white parking bays and yellow road markings painted across a heather hillside, one tiny croft cottage, mountains
   camera: pull
   text_at: top
 - line: Sell you back the dram from your granddad's still
