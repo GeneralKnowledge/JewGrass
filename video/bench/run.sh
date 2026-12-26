@@ -15,7 +15,7 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # less wasted GPU memo
 MEM=${BENCH_MEM:-6G}       # RAM cap for one model (the laptop has 8 GB; heavy.sh's 6G default matches)
 HOURS=${BENCH_HOURS:-2.5}
 MODELS=("$@"); [ ${#MODELS[@]} -eq 0 ] && MODELS=(animatediff ltx cogvideox-2b wan21-1.3b wan22-5b framepack)
-CONTINUE=" ltx wan22-5b "   # image-to-video models that also get the continuation test
+CONTINUE=" ltx ltx095 wan22-5b "   # image-to-video models that also get the continuation test
 mkdir -p "$BENCH_OUT"
 LOG="$BENCH_OUT/bench.log"
 low() {  # low priority, RAM-capped, killed first if memory runs out

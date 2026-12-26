@@ -71,6 +71,9 @@ MODELS = {
         image_encoder="lllyasviel/flux_redux_bfl", kind="i2v", width=640, height=384, frames=150, fps=30,
         steps=25, guidance=10.0, store="bf16"),
 }
+MODELS["ltx095"] = dict(MODELS["ltx"], what="LTX-Video 0.9.5 2B (image-to-video; newer release, same text encoder)",
+                        repo="Lightricks/LTX-Video-0.9.5", embeds="ltx", decode_timestep=0.05,
+                        decode_noise_scale=0.025)
 MODELS["sd-interp"] = dict(
     what="Baseline: SD 1.5 keyframes (each an img2img step on from the last, slowly pushing in), "
          "motion filled in by frame interpolation (ffmpeg minterpolate)",
@@ -441,6 +444,7 @@ def embed_key():
 
 
 def embed_path(name):
+    name = MODELS.get(name, {}).get("embeds", name)  # models sharing a text encoder share the cache
     """Prompt embeddings are computed on this machine (`bench.py embed MODEL`) and cached with the results."""
     return os.path.join(OUT, "embeds", f"{name}.pt")
 
@@ -608,7 +612,7 @@ def run_model(name, device, smoke, cont=False, embed_only=False):
                       callback_on_step_end=on_step).frames[0]
 
     else:
-        if name == "ltx":
+        if name in ("ltx", "ltx095"):
             from diffusers import LTXImageToVideoPipeline as P
 
             def enc(p):
@@ -618,6 +622,9 @@ def run_model(name, device, smoke, cont=False, embed_only=False):
                             negative_prompt_attention_mask=nm)
             enc_names, vid_names = ["text_encoder"], ["transformer", "vae"]
             call = dict(image=image, width=W, height=H, num_frames=F, frame_rate=cfg["fps"])
+            for k in ("decode_timestep", "decode_noise_scale"):
+                if k in cfg:
+                    call[k] = cfg[k]
         elif name == "cogvideox-2b":
             from diffusers import CogVideoXPipeline as P
 
@@ -652,7 +659,7 @@ def run_model(name, device, smoke, cont=False, embed_only=False):
             raise SystemExit(f"unknown model {name}")
 
         if embed_only:
-            e = encode_on_cpu(torch, P, cfg["repo"], enc_names, enc, torch.bfloat16)
+            e = encode_on_cpu(torch, P, MODELS[cfg["embeds"]]["repo"] if cfg.get("embeds") else cfg["repo"], enc_names, enc, torch.bfloat16)
             os.makedirs(os.path.dirname(embed_path(name)), exist_ok=True)
             torch.save({"key": embed_key(), "embeds": {k: (v.to(torch.bfloat16) if v.is_floating_point() else v)
                                                        for k, v in e.items()}}, embed_path(name))
@@ -663,7 +670,7 @@ def run_model(name, device, smoke, cont=False, embed_only=False):
             embeds = {k: (v.float() if v.is_floating_point() else v) for k, v in saved["embeds"].items()}
             res.d["text_encoder"] = "cached from an earlier local encode"
         else:  # no saved embeddings for this prompt yet: encode now, on this machine, and keep them
-            embeds = encode_on_cpu(torch, P, cfg["repo"], enc_names, enc, torch.bfloat16)
+            embeds = encode_on_cpu(torch, P, MODELS[cfg["embeds"]]["repo"] if cfg.get("embeds") else cfg["repo"], enc_names, enc, torch.bfloat16)
             os.makedirs(os.path.dirname(embed_path(name)), exist_ok=True)
             torch.save({"key": embed_key(), "embeds": {k: (v.to(torch.bfloat16) if v.is_floating_point() else v)
                                                        for k, v in embeds.items()}}, embed_path(name))
@@ -751,6 +758,8 @@ def fetch(name):
     from huggingface_hub import snapshot_download
     cfg = MODELS[name]
     jobs = [lambda: DiffusionPipeline.download(cfg["repo"])]
+    if cfg.get("embeds"):  # shares another model's text encoder (and its cached embeddings): skip it
+        jobs = [lambda: snapshot_download(cfg["repo"], ignore_patterns=["text_encoder/*", "media/*", "*.gif"])]
     if name == "animatediff":
         jobs.append(lambda: snapshot_download(cfg["adapter"], allow_patterns=["*.json", "*.safetensors"]))
     if name == "framepack":
