@@ -51,7 +51,7 @@ fp32: Wan's is 22 GB. Weights go to `~/band/models/hf` (`HF_HOME`).
   `MODELS`). The bigger ones (Wan 2.2, FramePack) stream from RAM a block at a
   time. The VAE is fp32, streamed, and decodes in tiles.
 - **The T5-class text encoders (9 to 11 GB) run on the laptop's CPU from disk.**
-  They get a RAM budget (`BENCH_ENC_RAM`, default 3GiB), and accelerate reads
+  They get a RAM budget (`BENCH_ENC_RAM`, default 512MiB), and accelerate reads
   the layers that don't fit from disk as the prompt is encoded. Everything stays
   local. The embeddings are cached in `$BENCH_OUT/embeds/`, keyed to the exact
   prompt, so each prompt is encoded once. `bench.py embed MODEL` does only this

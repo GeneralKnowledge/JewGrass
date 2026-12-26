@@ -71,7 +71,12 @@ MODELS = {
         image_encoder="lllyasviel/flux_redux_bfl", kind="i2v", width=640, height=384, frames=150, fps=30,
         steps=25, guidance=10.0, store="bf16"),
 }
-ORDER = ["animatediff", "ltx", "cogvideox-2b", "wan21-1.3b", "wan22-5b", "framepack"]
+MODELS["sd-interp"] = dict(
+    what="Baseline: SD 1.5 keyframes (each an img2img step on from the last, slowly pushing in), "
+         "motion filled in by frame interpolation (ffmpeg minterpolate)",
+    repo="stable-diffusion-v1-5/stable-diffusion-v1-5", kind="i2v", width=768, height=448, frames=120, fps=24,
+    steps=30, guidance=7.0, store="fp32", keys=6, strength=0.35, push=0.04)
+ORDER = ["sd-interp", "animatediff", "ltx", "cogvideox-2b", "wan21-1.3b", "wan22-5b", "framepack"]
 
 
 # ---------------------------------------------------------------- measuring
@@ -328,13 +333,84 @@ def converted_copy(repo, sub, dtype):
     return dst
 
 
+def prefetch_blocks(model, folder):
+    """The laptop's only disk is a 5400 rpm HDD. Weights left on disk are read through mmap page
+    faults, about 80 random 4-5 KB reads a second (0.4 MB/s): hours for a 9 GB text encoder.
+    Instead, just before each transformer block runs, read that block's bytes from the
+    safetensors files in large sequential chunks (~80 MB/s) so the page faults hit the cache,
+    and drop them from the cache once the block is done."""
+    import struct
+    import torch
+    files = {}
+    ranges = {}
+    for fn in sorted(os.listdir(folder)):
+        if not fn.endswith(".safetensors"):
+            continue
+        path = os.path.join(folder, fn)
+        with open(path, "rb") as f:
+            n = struct.unpack("<Q", f.read(8))[0]
+            hdr = json.loads(f.read(n))
+        for k, v in hdr.items():
+            if k != "__metadata__":
+                ranges[k] = (path, 8 + n + v["data_offsets"][0], 8 + n + v["data_offsets"][1])
+
+    def spans(keys):
+        by_file = {}
+        for k in keys:
+            p, a, b = ranges[k]
+            by_file.setdefault(p, []).append((a, b))
+        out = []
+        for p, rs in by_file.items():
+            rs.sort()
+            a0, b0 = rs[0]
+            for a, b in rs[1:]:
+                if a - b0 > 8 << 20:  # gap over 8 MB: start a new span
+                    out.append((p, a0, b0))
+                    a0 = a
+                b0 = max(b0, b)
+            out.append((p, a0, b0))
+        return out
+
+    def warm(sp):
+        for p, a, b in sp:
+            fd = files.setdefault(p, os.open(p, os.O_RDONLY))
+            pos = a
+            while pos < b:
+                got = os.pread(fd, min(16 << 20, b - pos), pos)
+                if not got:
+                    break
+                pos += len(got)
+
+    def drop(sp):
+        for p, a, b in sp:
+            try:
+                os.posix_fadvise(files[p], a, b - a, os.POSIX_FADV_DONTNEED)
+            except Exception:
+                pass
+    covered = set()
+    for name, mod in model.named_modules():
+        if isinstance(mod, torch.nn.ModuleList) and len(mod) >= 8:
+            for i, blk in enumerate(mod):
+                pre = f"{name}.{i}."
+                keys = [k for k in ranges if k.startswith(pre)]
+                if not keys:
+                    continue
+                covered.update(keys)
+                sp = spans(keys)
+                blk.register_forward_pre_hook(lambda *_, sp=sp: warm(sp))
+                blk.register_forward_hook(lambda *_, sp=sp: drop(sp))
+    rest = spans([k for k in ranges if k not in covered])
+    model.register_forward_pre_hook(lambda *_: warm(rest))
+    return len(covered), len(ranges)
+
+
 def encode_on_cpu(torch, pipe_cls, repo, enc_names, encode, storage):
     """Run only the text encoder(s), on the CPU, and return the embeddings.
     They stay 16-bit and compute in bf16 there: the CPU has bf16 maths (only the
     1060 lacks it), and the 13B-class encoders would not fit in RAM as fp32."""
     kw = {k: None for k in ("transformer", "unet", "vae", "image_encoder", "motion_adapter", "transformer_2",
                             "image_processor", "feature_extractor") if k in pipe_cls.__init__.__code__.co_varnames}
-    budget = os.environ.get("BENCH_ENC_RAM", "3GiB")
+    budget = os.environ.get("BENCH_ENC_RAM", "512MiB")  # nearly all of it read from disk, block by block
     for n in enc_names:
         # Within a small RAM budget: the layers that don't fit stay on disk (accelerate offload)
         # and are read in one at a time while the prompt is encoded. Slow, but it runs locally in
@@ -343,9 +419,10 @@ def encode_on_cpu(torch, pipe_cls, repo, enc_names, encode, storage):
         from huggingface_hub import hf_hub_download
         lib, cls = json.load(open(hf_hub_download(repo, "model_index.json")))[n]
         C = getattr(importlib.import_module(lib), cls)
-        kw[n] = C.from_pretrained(converted_copy(repo, n, storage), dtype=storage, device_map="auto",
-                                  max_memory={"cpu": budget},
+        src = converted_copy(repo, n, storage)
+        kw[n] = C.from_pretrained(src, dtype=storage, device_map="auto", max_memory={"cpu": budget},
                                   offload_folder=os.path.join(OUT, "offload", n)).eval()
+        print(f"{n}: prefetching {'%d of %d' % prefetch_blocks(kw[n], src)} tensors block by block", flush=True)
     pipe = pipe_cls.from_pretrained(repo, **kw)
     with torch.no_grad():
         out = encode(pipe)
@@ -368,7 +445,72 @@ def embed_path(name):
     return os.path.join(OUT, "embeds", f"{name}.pt")
 
 
+def run_sd_interp(device, smoke):
+    """Reuben's cheaper idea as a baseline: a handful of SD 1.5 keyframes, then interpolation.
+    Keyframe 0 is the shared keyframe; each next one is the last, zoomed in a little and passed
+    through img2img at low strength, so the shot holds while details drift. ffmpeg's
+    motion-compensated interpolation fills 24 fps between them."""
+    import subprocess
+    import torch
+    from PIL import Image
+    from diffusers import StableDiffusionImg2ImgPipeline
+    cfg = dict(MODELS["sd-interp"])
+    if smoke:
+        cfg.update(width=256, height=160, steps=4, keys=3)
+    res = Result("sd-interp" + ("-smoke" if smoke else ""), cfg)
+    res.d["env"] = env_info(torch)
+    meter = Meter(torch, device)
+    W, H, K = cfg["width"], cfg["height"], cfg["keys"]
+    t0 = time.time()
+    pipe = StableDiffusionImg2ImgPipeline.from_pretrained(cfg["repo"], torch_dtype=torch.float32,
+                                                          safety_checker=None, requires_safety_checker=False)
+    pipe.to(device)
+    if device == "cuda":
+        pipe.enable_attention_slicing()
+    res.d["times_s"]["load"] = round(time.time() - t0, 1)
+    t1 = time.time()
+    img = Image.open(os.path.join(OUT, "keyframe.png")).convert("RGB").resize((W, H), Image.LANCZOS)
+    keys = [img]
+    for k in range(1, K):
+        z = cfg["push"]
+        crop = img.crop((int(W * z / 2), int(H * z / 2), int(W * (1 - z / 2)), int(H * (1 - z / 2))))
+        g = torch.Generator("cpu").manual_seed(SCENE["seed"] + k)
+        last = [time.time()]
+        img = pipe(SCENE["prompt"], negative_prompt=SCENE["negative"], image=crop.resize((W, H), Image.LANCZOS),
+                   strength=cfg["strength"], num_inference_steps=cfg["steps"], guidance_scale=cfg["guidance"],
+                   generator=g).images[0]
+        res.d["step_s"].append(round(time.time() - last[0], 2))  # here: seconds per keyframe
+        res.d.update(meter.snapshot())
+        res.save()
+        keys.append(img)
+    kd = os.path.join(res.dir, "keys")
+    os.makedirs(kd, exist_ok=True)
+    for k, im in enumerate(keys):
+        im.save(os.path.join(kd, f"{k:03d}.png"))
+    seconds = cfg["frames"] / cfg["fps"]
+    key_fps = (K - 1) / seconds
+    mp4 = os.path.join(res.dir, "clip.mp4")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", f"{key_fps:.4f}", "-i",
+                    os.path.join(kd, "%03d.png"), "-vf",
+                    f"minterpolate=fps={cfg['fps']}:mi_mode=mci:mc_mode=aobmc:vsbmc=1,format=yuv420p",
+                    "-c:v", "libx264", "-crf", "18", mp4], check=True)
+    for tag, k in (("first", 0), ("mid", K // 2), ("last", K - 1)):
+        keys[k].save(os.path.join(res.dir, f"{tag}.jpg"), quality=90)
+    keys[-1].save(os.path.join(res.dir, "last.png"))
+    res.d["times_s"]["generate"] = round(time.time() - t1, 1)
+    res.d.update(meter.snapshot(), status="ok", frames_out=cfg["frames"], seconds_out=round(seconds, 2),
+                 finished=time.strftime("%Y-%m-%d %H:%M:%S"),
+                 note="step_s here = seconds per SD keyframe; steps column = keyframes")
+    res.d["settings"]["steps"] = K - 1
+    res.d["minutes_per_video_second"] = round(res.d["times_s"]["generate"] / 60 / seconds, 2)
+    res.save()
+    meter.stop()
+    print(json.dumps({k: res.d[k] for k in ("model", "status", "times_s", "minutes_per_video_second")}))
+
+
 def run_model(name, device, smoke, cont=False, embed_only=False):
+    if name == "sd-interp":
+        return run_sd_interp(device, smoke)
     import torch
     from PIL import Image
     from diffusers.utils import export_to_video
