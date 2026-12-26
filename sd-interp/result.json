@@ -1,0 +1,50 @@
+{
+ "model": "sd-interp",
+ "what": "Baseline: SD 1.5 keyframes (each an img2img step on from the last, slowly pushing in), motion filled in by frame interpolation (ffmpeg minterpolate)",
+ "status": "ok",
+ "started": "2026-12-26 13:53:18",
+ "settings": {
+  "kind": "i2v",
+  "width": 768,
+  "height": 448,
+  "frames": 120,
+  "fps": 24,
+  "steps": 5,
+  "guidance": 7.0,
+  "store": "fp32"
+ },
+ "times_s": {
+  "load": 3.7,
+  "generate": 93.4
+ },
+ "step_s": [
+  16.6,
+  15.69,
+  15.75,
+  15.75,
+  15.79
+ ],
+ "env": {
+  "python": "3.12.3",
+  "torch": "2.10.0+cu126",
+  "cpu_threads": 12,
+  "host": "create",
+  "diffusers": "0.43.0",
+  "transformers": "5.27.1",
+  "ram_total_mb": 7782,
+  "gpu": "NVIDIA GeForce GTX 1060 with Max-Q Design",
+  "vram_total_mb": 6066,
+  "compute_capability": "6.1",
+  "cuda": "12.6"
+ },
+ "rss_peak_mb": 4102,
+ "ram_min_available_mb": 4842,
+ "vram_torch_peak_mb": 5121,
+ "vram_reserved_peak_mb": 5280,
+ "vram_smi_peak_mb": 5370,
+ "frames_out": 120,
+ "seconds_out": 5.0,
+ "finished": "2026-12-26 13:54:55",
+ "note": "step_s here = seconds per SD keyframe; steps column = keyframes",
+ "minutes_per_video_second": 0.31
+}
