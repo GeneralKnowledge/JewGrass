@@ -27,7 +27,7 @@ for m in "${MODELS[@]}"; do
   echo "== $(date) fetch $m"; low "$PY" "$HERE/bench.py" fetch "$m" || echo "fetch $m failed"
 done
 if [ ! -f "$BENCH_OUT/keyframe.png" ]; then
-  echo "== $(date) keyframe"; flock ~/band/.gpu.lock low "$PY" "$HERE/bench.py" keyframe
+  echo "== $(date) keyframe"; flock ~/band/.gpu.lock bash -c "$(declare -f low); MEM=$MEM low '$PY' '$HERE/bench.py' keyframe"
 fi
 for m in "${MODELS[@]}"; do
   echo "== $(date) run $m"
