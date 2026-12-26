@@ -276,7 +276,7 @@ def run_model(name, device, smoke, cont=False, embed_only=False):
     if smoke:  # tiny settings: checks the plumbing in a few minutes on a CPU
         cfg.update(width=min(cfg["width"], 256) // 32 * 32, height=min(cfg["height"], 160) // 32 * 32,
                    steps=2)
-        cfg["frames"] = {"animatediff": 16, "ltx": 9, "cogvideox-2b": 9, "wan21-1.3b": 5, "wan22-5b": 5,
+        cfg["frames"] = {"animatediff": int(os.environ.get("SMOKE_AD_FRAMES", 16)), "ltx": 9, "cogvideox-2b": 9, "wan21-1.3b": 5, "wan22-5b": 5,
                          "framepack": 9}[name]
     tag = name + ("-smoke" if smoke else "")
     res = Result(tag + ("-cont" if cont else ""), cfg)
@@ -333,6 +333,18 @@ def run_model(name, device, smoke, cont=False, embed_only=False):
                                                    clip_sample=False, timestep_spacing="linspace", steps_offset=1)
         if F > 16:
             pipe.enable_free_noise(context_length=16, context_stride=4)
+            # the ResNet blocks otherwise see all frames x 2 (guidance) at once: too much for 6 GB
+            pipe.enable_free_noise_split_inference(spatial_split_size=256, temporal_split_size=8)
+            # diffusers' mid block calls its resnets positionally, which the split wrapper can't split
+            # (it would run nothing): unwrap those
+            from diffusers.pipelines.free_noise_utils import SplitInferenceModule
+            mb = pipe.unet.mid_block
+            for name in ("resnets", "attentions", "motion_modules"):
+                mods = getattr(mb, name, None)
+                if mods is not None:
+                    for k in range(len(mods)):
+                        if isinstance(mods[k], SplitInferenceModule):
+                            mods[k] = mods[k].module
         # CLIP is small: keep it plain fp32 (the pipeline casts the prompt embeddings to the text
         # encoder's dtype, and they must reach the UNet as fp32)
         pipe.text_encoder.float().to(device)
