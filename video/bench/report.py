@@ -36,18 +36,26 @@ def main(out, models, order):
                   f"{e.get('ram_total_mb', '?')} MB RAM, {e.get('cpu_threads')} CPU threads; "
                   f"torch {e.get('torch')}, diffusers {e.get('diffusers')}.", ""]
     lines += ["| Model | Kind | Size and length | Steps | Status | Generate (min) | Min per video second | "
-              "s/step | GPU peak (MB) | RAM peak (MB) |",
-              "|---|---|---|---|---|---|---|---|---|---|"]
+              "s/step | Hours for a 3.5-min song | GPU peak (MB) | RAM peak (MB) |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         s = r["settings"]
         st = r.get("step_s") or []
         per = round(sum(st[1:]) / max(len(st) - 1, 1), 1) if len(st) > 1 else (st[0] if st else "")
         gen = r.get("times_s", {}).get("generate")
         gen = round(gen / 60, 1) if gen else (f"~{_eta(r)} (est.)" if _eta(r) else "")
+        # full-length estimate: denoising time per second of video (from the steady steps, so it
+        # works for runs that were stopped too) x 210 s, model kept loaded between shots
+        song_h = ""
+        if len(st) > 1:
+            per_clip_s = (sum(st[1:]) / (len(st) - 1)) * s["steps"]
+            song_h = round(per_clip_s / (s["frames"] / s["fps"]) * 210 / 3600, 1)
         lines.append(
             f"| {r['model']} | {s['kind']} | {s['width']}x{s['height']}, {s['frames']} fr @ {s['fps']} fps | "
-            f"{len(st)}/{s['steps']} | {r['status']} | {gen} | {r.get('minutes_per_video_second', '')} | {per} | "
+            f"{len(st)}/{s['steps']} | {r['status']} | {gen} | {r.get('minutes_per_video_second', '')} | {per} | {song_h} | "
             f"{r.get('vram_smi_peak_mb', '')} | {r.get('rss_peak_mb', '')} |")
+    lines += ["", "Hours for a 3.5-min song = denoising time only, as if the whole song were generated as "
+              "back-to-back clips with the model kept loaded (decode and loading add to it)."]
     for r in rows:
         if r["status"] != "ok":
             lines += ["", f"**{r['model']}**: {r['status']}: `{(r.get('error') or '')[:300]}`"]
