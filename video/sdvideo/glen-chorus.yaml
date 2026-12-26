@@ -1,0 +1,47 @@
+# Deed to the Glen, last chorus (3:01-3:31): one shot per sung line, cut where the line starts.
+# Look: the Natural Capital album's visual identity (style below), surreal and illustrated.
+song: deed-to-the-glen            # audio, lyrics and word timings from video/songs/<song>/
+start: 181.0                      # seconds into the song
+end: 211.2
+size: [768, 448]                  # keyframe size (SD 1.5); the video is rendered at 1280x720
+seed: 1707
+style: >-
+  surreal hand-painted Scottish folk-art storybook illustration, bold ink outlines,
+  rich violet, gold and moss green palette, swirling painted sky, psychedelic, detailed
+negative: >-
+  text, letters, words, watermark, signature, logo, photo, photorealistic, 3d render,
+  blurry, deformed, ugly, extra limbs
+# the laird is never a real person: a faceless figure in tweed and a top hat
+shots:
+- line: I own the glen, own the loch
+  prompt: a giant faceless laird in a tweed suit and top hat towering over a Highland glen and loch, arms spread wide, tiny crofts below
+  camera: push            # push | pull | pan-left | pan-right | rise
+  text_at: top            # where the sung words sit: top | bottom
+- line: Own the pier and the parish clock
+  prompt: an old wooden pier on a still loch and a white parish church clock tower with a golden clock face, hills behind
+  camera: pan-right
+  text_at: top
+- line: You pay for parking at your granny's hill
+  prompt: an old parking meter standing alone on a heather hillside beside a tiny white croft cottage, a winding road, glowing meter
+  camera: push
+  text_at: top
+- line: Sell you back the dram from your granddad's still
+  prompt: an old copper whisky still inside a ruined stone croft, golden light through the broken roof, a single glass of whisky
+  camera: rise
+  text_at: top
+- line: You pay for parking at your granny's hill
+  prompt: rows of red and white parking barriers marching across a purple heather hill, a lone old croft cottage in the middle
+  camera: pan-left
+  text_at: top
+- line: Sell you back the dram from your granddad's still
+  prompt: a grand distillery shop window full of glowing whisky bottles on velvet, copper stills and steam behind the glass
+  camera: push
+  text_at: bottom
+- line: You pay for parking at your granny's hill
+  prompt: a wide Highland glen painted over with yellow parking bay lines, one small croft cottage, mountains and a swirling sky
+  camera: pull
+  text_at: top
+- line: Sell you back the dram from your granddad's still
+  prompt: the faceless laird in a top hat raising a glass of whisky in a toast on a hilltop at sunset above the glen
+  camera: push
+  text_at: top
