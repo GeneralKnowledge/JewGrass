@@ -51,7 +51,7 @@ MODELS = {
         kind="t2v", width=512, height=288, frames=40, fps=8, steps=25, guidance=7.5, store="fp16", whole=True),
     "ltx": dict(
         what="LTX-Video 2B (image-to-video)",
-        repo="Lightricks/LTX-Video", kind="i2v", width=768, height=416, frames=121, fps=24,
+        repo="Lightricks/LTX-Video", kind="i2v", width=512, height=288, frames=121, fps=24,  # 768x416 ran out of GPU memory
         steps=40, guidance=3.0, store="bf16", whole=True),
     "cogvideox-2b": dict(
         what="CogVideoX 2B (text-to-video; the 2B has no image-to-video)",

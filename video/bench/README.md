@@ -13,7 +13,7 @@ keyframe (`bench.py keyframe`). Text-to-video models get the prompt alone.
 | Name | Model | Kind | Output |
 |---|---|---|---|
 | `animatediff` | AnimateDiff v3 on SD 1.5 | text-to-video | 512x288, 40 frames at 8 fps |
-| `ltx` | LTX-Video 2B | image-to-video | 768x416, 121 frames at 24 fps |
+| `ltx` | LTX-Video 2B | image-to-video | 512x288, 121 frames at 24 fps (768x416 ran out of GPU memory) |
 | `cogvideox-2b` | CogVideoX 2B | text-to-video (2B has no image input) | 720x480, 49 frames at 8 fps |
 | `wan21-1.3b` | Wan 2.1 T2V 1.3B | text-to-video | 832x480, 81 frames at 16 fps |
 | `wan22-5b` | Wan 2.2 TI2V 5B | image-to-video | 832x480, 121 frames at 24 fps |
