@@ -211,7 +211,7 @@ def place(torch, pipe, names, device, storage, whole=False):
             stream_to_gpu(torch, m, device)
 
 
-def load_sub(repo, sub, dtype):
+def load_sub(repo, sub, dtype, **more):
     """One component of a pipeline repo, loaded straight in `dtype`. (Through the
     pipeline loader, transformers models ignore the dtype and come in as fp32:
     22 GB for Wan's text encoder.)"""
@@ -220,7 +220,7 @@ def load_sub(repo, sub, dtype):
     lib, cls = json.load(open(hf_hub_download(repo, "model_index.json")))[sub]
     C = getattr(importlib.import_module(lib), cls)
     kw = {"dtype": dtype} if lib == "transformers" else {"torch_dtype": dtype}
-    return C.from_pretrained(repo, subfolder=sub, **kw)
+    return C.from_pretrained(repo, subfolder=sub, **kw, **more)
 
 
 def encode_on_cpu(torch, pipe_cls, repo, enc_names, encode, storage):
@@ -297,8 +297,23 @@ def run_model(name, device, smoke, cont=False, embed_only=False):
 
     if name == "animatediff":
         from diffusers import AnimateDiffPipeline, DDIMScheduler, MotionAdapter
+        from diffusers import UNet2DConditionModel, UNetMotionModel
         adapter = MotionAdapter.from_pretrained(cfg["adapter"], torch_dtype=storage)
-        pipe = AnimateDiffPipeline.from_pretrained(cfg["repo"], motion_adapter=adapter, torch_dtype=storage)
+        unet2d = UNet2DConditionModel.from_pretrained(cfg["repo"], subfolder="unet", torch_dtype=storage)
+        # Merging SD's UNet with the motion module builds a fresh, randomly initialised model in fp32
+        # on the CPU (~5.5 GB, minutes of init) before copying weights in: on the 8 GB laptop that
+        # alone went into swap. Build it straight on the GPU, in 16-bit, instead.
+        old_dtype = torch.get_default_dtype()
+        torch.set_default_dtype(storage)
+        try:
+            with torch.device(device):
+                unet = UNetMotionModel.from_unet2d(unet2d, adapter)
+        finally:
+            torch.set_default_dtype(old_dtype)
+        del unet2d
+        gc.collect()
+        pipe = AnimateDiffPipeline.from_pretrained(cfg["repo"], unet=unet, motion_adapter=adapter,
+                                                   torch_dtype=storage)
         pipe.scheduler = DDIMScheduler.from_config(pipe.scheduler.config, beta_schedule="linear",
                                                    clip_sample=False, timestep_spacing="linspace", steps_offset=1)
         if F > 16:
@@ -390,6 +405,13 @@ def run_model(name, device, smoke, cont=False, embed_only=False):
                                                                               subfolder="feature_extractor")
             pipe = P.from_pretrained(cfg["repo"], torch_dtype=storage, **extra)
         else:
+            if cfg.get("whole") and device == "cuda":
+                # load the video model straight onto the GPU so it never sits in the laptop's RAM
+                try:
+                    extra["transformer"] = load_sub(cfg["repo"], "transformer", storage, device_map=device)
+                    res.d["transformer_load"] = "straight to GPU"
+                except Exception as e:
+                    res.d["transformer_load"] = f"via RAM ({e.__class__.__name__}: {str(e)[:200]})"
             pipe = P.from_pretrained(cfg["repo"], torch_dtype=storage, **extra)
         place(torch, pipe, vid_names, device, storage, cfg.get("whole", False))
         res.d["times_s"]["load"] = round(time.time() - t0, 1)
