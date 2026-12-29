@@ -1,0 +1,844 @@
+act: Hinterland
+album: Hinterland background music
+queue:
+- hinterland-woods-1
+- hinterland-village-1
+- hinterland-river-1
+- hinterland-city-1
+- hinterland-road-1
+- hinterland-meadow-1
+- hinterland-moor-1
+- hinterland-night-1
+- hinterland-woods-2
+- hinterland-village-2
+- hinterland-river-2
+- hinterland-city-2
+- hinterland-road-2
+- hinterland-meadow-2
+- hinterland-moor-2
+- hinterland-night-2
+- hinterland-woods-3
+- hinterland-village-3
+- hinterland-river-3
+- hinterland-city-3
+- hinterland-road-3
+- hinterland-meadow-3
+- hinterland-moor-3
+- hinterland-night-3
+- hinterland-woods-4
+- hinterland-village-4
+- hinterland-river-4
+- hinterland-city-4
+- hinterland-road-4
+- hinterland-meadow-4
+- hinterland-moor-4
+- hinterland-night-4
+- hinterland-woods-5
+- hinterland-village-5
+- hinterland-river-5
+- hinterland-city-5
+- hinterland-road-5
+- hinterland-meadow-5
+- hinterland-moor-5
+- hinterland-night-5
+tracks:
+- slug: hinterland-woods-1
+  title: Hinterland woods 1
+  credit: Hinterland
+  status: generate
+  bpm: 66
+  key: D minor
+  timesig: '4'
+  seconds: 180
+  caption: gentle medieval instrumental, solo wooden flute, soft sustained string ensemble pad, slow calm tempo, calm forest morning, spacious natural reverb, very soft dynamics, no vocals, no drums, no
+    percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-woods-2
+  title: Hinterland woods 2
+  credit: Hinterland
+  status: generate
+  bpm: 66
+  key: D minor
+  timesig: '4'
+  seconds: 210
+  caption: gentle medieval instrumental, low wooden whistle melody, soft cello and viola underneath, slow calm tempo, calm forest morning, spacious natural reverb, very soft dynamics, no vocals, no drums,
+    no percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-woods-3
+  title: Hinterland woods 3
+  credit: Hinterland
+  status: generate
+  bpm: 66
+  key: D minor
+  timesig: '4'
+  seconds: 240
+  caption: gentle medieval instrumental, gentle plucked harp, distant soft flute, light string pad, slow calm tempo, calm forest morning, spacious natural reverb, very soft dynamics, no vocals, no drums,
+    no percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-woods-4
+  title: Hinterland woods 4
+  credit: Hinterland
+  status: generate
+  bpm: 66
+  key: D minor
+  timesig: '4'
+  seconds: 200
+  caption: gentle medieval instrumental, soft plucked lute, airy flute phrases, warm low strings, slow calm tempo, calm forest morning, spacious natural reverb, very soft dynamics, no vocals, no drums,
+    no percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-woods-5
+  title: Hinterland woods 5
+  credit: Hinterland
+  status: generate
+  bpm: 66
+  key: D minor
+  timesig: '4'
+  seconds: 225
+  caption: gentle medieval instrumental, slow string ensemble, quiet solo flute answering, slow calm tempo, calm forest morning, spacious natural reverb, very soft dynamics, no vocals, no drums, no percussion,
+    warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-village-1
+  title: Hinterland village 1
+  credit: Hinterland
+  status: generate
+  bpm: 76
+  key: G major
+  timesig: '3'
+  seconds: 180
+  caption: gentle medieval instrumental, soft plucked lute fingerpicking, low cello drone, slow calm tempo, quiet village afternoon, intimate warm room, very soft dynamics, no vocals, no drums, no percussion,
+    warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-village-2
+  title: Hinterland village 2
+  credit: Hinterland
+  status: generate
+  bpm: 76
+  key: G major
+  timesig: '3'
+  seconds: 210
+  caption: gentle medieval instrumental, gentle lute and soft recorder duet, light cello, slow calm tempo, quiet village afternoon, intimate warm room, very soft dynamics, no vocals, no drums, no percussion,
+    warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-village-3
+  title: Hinterland village 3
+  credit: Hinterland
+  status: generate
+  bpm: 76
+  key: G major
+  timesig: '3'
+  seconds: 240
+  caption: gentle medieval instrumental, warm fiddle played softly and slowly, plucked lute, low drone, slow calm tempo, quiet village afternoon, intimate warm room, very soft dynamics, no vocals, no drums,
+    no percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-village-4
+  title: Hinterland village 4
+  credit: Hinterland
+  status: generate
+  bpm: 76
+  key: G major
+  timesig: '3'
+  seconds: 200
+  caption: gentle medieval instrumental, soft plucked harp, lute accompaniment, gentle string pad, slow calm tempo, quiet village afternoon, intimate warm room, very soft dynamics, no vocals, no drums,
+    no percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-village-5
+  title: Hinterland village 5
+  credit: Hinterland
+  status: generate
+  bpm: 76
+  key: G major
+  timesig: '3'
+  seconds: 225
+  caption: gentle medieval instrumental, lute fingerpicking, soft wooden flute, warm viola, slow calm tempo, quiet village afternoon, intimate warm room, very soft dynamics, no vocals, no drums, no percussion,
+    warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-river-1
+  title: Hinterland river 1
+  credit: Hinterland
+  status: generate
+  bpm: 60
+  key: E minor
+  timesig: '4'
+  seconds: 180
+  caption: gentle medieval instrumental, soft string ensemble, long sustained chords, gentle viola melody, slow calm tempo, calm river at dusk, spacious natural reverb, very soft dynamics, no vocals, no
+    drums, no percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-river-2
+  title: Hinterland river 2
+  credit: Hinterland
+  status: generate
+  bpm: 60
+  key: E minor
+  timesig: '4'
+  seconds: 210
+  caption: gentle medieval instrumental, slow cello melody over soft sustained strings, slow calm tempo, calm river at dusk, spacious natural reverb, very soft dynamics, no vocals, no drums, no percussion,
+    warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-river-3
+  title: Hinterland river 3
+  credit: Hinterland
+  status: generate
+  bpm: 60
+  key: E minor
+  timesig: '4'
+  seconds: 240
+  caption: gentle medieval instrumental, gentle plucked harp ripples, soft string pad, slow calm tempo, calm river at dusk, spacious natural reverb, very soft dynamics, no vocals, no drums, no percussion,
+    warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-river-4
+  title: Hinterland river 4
+  credit: Hinterland
+  status: generate
+  bpm: 60
+  key: E minor
+  timesig: '4'
+  seconds: 200
+  caption: gentle medieval instrumental, soft wooden flute, slow sustained strings, flowing, slow calm tempo, calm river at dusk, spacious natural reverb, very soft dynamics, no vocals, no drums, no percussion,
+    warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-river-5
+  title: Hinterland river 5
+  credit: Hinterland
+  status: generate
+  bpm: 60
+  key: E minor
+  timesig: '4'
+  seconds: 225
+  caption: gentle medieval instrumental, lute arpeggios, warm sustained strings, slow harmonic movement, slow calm tempo, calm river at dusk, spacious natural reverb, very soft dynamics, no vocals, no drums,
+    no percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-city-1
+  title: Hinterland city 1
+  credit: Hinterland
+  status: generate
+  bpm: 72
+  key: A minor
+  timesig: '4'
+  seconds: 180
+  caption: gentle medieval instrumental, soft plucked harp and lute, quiet low recorder melody, warm string pad, slow calm tempo, calm old stone city at evening, very soft dynamics, no vocals, no drums,
+    no percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-city-2
+  title: Hinterland city 2
+  credit: Hinterland
+  status: generate
+  bpm: 72
+  key: A minor
+  timesig: '4'
+  seconds: 210
+  caption: gentle medieval instrumental, gentle lute melody, soft viola, warm low strings, slow calm tempo, calm old stone city at evening, very soft dynamics, no vocals, no drums, no percussion, warm cohesive
+    blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-city-3
+  title: Hinterland city 3
+  credit: Hinterland
+  status: generate
+  bpm: 72
+  key: A minor
+  timesig: '4'
+  seconds: 240
+  caption: gentle medieval instrumental, soft recorder consort, low and quiet, string pad underneath, slow calm tempo, calm old stone city at evening, very soft dynamics, no vocals, no drums, no percussion,
+    warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-city-4
+  title: Hinterland city 4
+  credit: Hinterland
+  status: generate
+  bpm: 72
+  key: A minor
+  timesig: '4'
+  seconds: 200
+  caption: gentle medieval instrumental, plucked lute and harp, soft cello line, slow calm tempo, calm old stone city at evening, very soft dynamics, no vocals, no drums, no percussion, warm cohesive blended
+    mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-city-5
+  title: Hinterland city 5
+  credit: Hinterland
+  status: generate
+  bpm: 72
+  key: A minor
+  timesig: '4'
+  seconds: 225
+  caption: gentle medieval instrumental, slow fiddle melody played gently, lute accompaniment, soft strings, slow calm tempo, calm old stone city at evening, very soft dynamics, no vocals, no drums, no
+    percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-road-1
+  title: Hinterland road 1
+  credit: Hinterland
+  status: generate
+  bpm: 80
+  key: D major
+  timesig: '4'
+  seconds: 180
+  caption: gentle medieval instrumental, plucked lute and soft wooden flute duet, light sustained strings, slow calm tempo, walking a quiet country road, very soft dynamics, no vocals, no drums, no percussion,
+    warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-road-2
+  title: Hinterland road 2
+  credit: Hinterland
+  status: generate
+  bpm: 80
+  key: D major
+  timesig: '4'
+  seconds: 210
+  caption: gentle medieval instrumental, gentle lute fingerpicking, soft recorder melody, slow calm tempo, walking a quiet country road, very soft dynamics, no vocals, no drums, no percussion, warm cohesive
+    blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-road-3
+  title: Hinterland road 3
+  credit: Hinterland
+  status: generate
+  bpm: 80
+  key: D major
+  timesig: '4'
+  seconds: 240
+  caption: gentle medieval instrumental, soft fiddle and lute, light cello drone, wandering melody, slow calm tempo, walking a quiet country road, very soft dynamics, no vocals, no drums, no percussion,
+    warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-road-4
+  title: Hinterland road 4
+  credit: Hinterland
+  status: generate
+  bpm: 80
+  key: D major
+  timesig: '4'
+  seconds: 200
+  caption: gentle medieval instrumental, plucked harp and flute, gentle strings, slow calm tempo, walking a quiet country road, very soft dynamics, no vocals, no drums, no percussion, warm cohesive blended
+    mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-road-5
+  title: Hinterland road 5
+  credit: Hinterland
+  status: generate
+  bpm: 80
+  key: D major
+  timesig: '4'
+  seconds: 225
+  caption: gentle medieval instrumental, lute and soft low whistle, warm viola pad, slow calm tempo, walking a quiet country road, very soft dynamics, no vocals, no drums, no percussion, warm cohesive blended
+    mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-meadow-1
+  title: Hinterland meadow 1
+  credit: Hinterland
+  status: generate
+  bpm: 70
+  key: C major
+  timesig: '3'
+  seconds: 180
+  caption: gentle medieval instrumental, soft plucked harp, light wooden flute melody, slow calm tempo, open sunlit fields, gentle breeze, very soft dynamics, no vocals, no drums, no percussion, warm cohesive
+    blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-meadow-2
+  title: Hinterland meadow 2
+  credit: Hinterland
+  status: generate
+  bpm: 70
+  key: C major
+  timesig: '3'
+  seconds: 210
+  caption: gentle medieval instrumental, gentle lute and recorder, soft string pad, slow calm tempo, open sunlit fields, gentle breeze, very soft dynamics, no vocals, no drums, no percussion, warm cohesive
+    blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-meadow-3
+  title: Hinterland meadow 3
+  credit: Hinterland
+  status: generate
+  bpm: 70
+  key: C major
+  timesig: '3'
+  seconds: 240
+  caption: gentle medieval instrumental, slow string ensemble, warm and airy, soft harp, slow calm tempo, open sunlit fields, gentle breeze, very soft dynamics, no vocals, no drums, no percussion, warm
+    cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-meadow-4
+  title: Hinterland meadow 4
+  credit: Hinterland
+  status: generate
+  bpm: 70
+  key: C major
+  timesig: '3'
+  seconds: 200
+  caption: gentle medieval instrumental, soft flute melody over lute arpeggios, slow calm tempo, open sunlit fields, gentle breeze, very soft dynamics, no vocals, no drums, no percussion, warm cohesive
+    blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-meadow-5
+  title: Hinterland meadow 5
+  credit: Hinterland
+  status: generate
+  bpm: 70
+  key: C major
+  timesig: '3'
+  seconds: 225
+  caption: gentle medieval instrumental, warm viola melody, plucked harp, light strings, slow calm tempo, open sunlit fields, gentle breeze, very soft dynamics, no vocals, no drums, no percussion, warm
+    cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-moor-1
+  title: Hinterland moor 1
+  credit: Hinterland
+  status: generate
+  bpm: 62
+  key: E minor
+  timesig: '4'
+  seconds: 180
+  caption: gentle medieval instrumental, low sustained strings drone, distant soft flute, slow calm tempo, misty moorland, wide and lonely, spacious natural reverb, very soft dynamics, no vocals, no drums,
+    no percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-moor-2
+  title: Hinterland moor 2
+  credit: Hinterland
+  status: generate
+  bpm: 62
+  key: E minor
+  timesig: '4'
+  seconds: 210
+  caption: gentle medieval instrumental, slow cello melody, soft string pad, sparse, slow calm tempo, misty moorland, wide and lonely, spacious natural reverb, very soft dynamics, no vocals, no drums, no
+    percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-moor-3
+  title: Hinterland moor 3
+  credit: Hinterland
+  status: generate
+  bpm: 62
+  key: E minor
+  timesig: '4'
+  seconds: 240
+  caption: gentle medieval instrumental, soft low whistle, deep string drone, slow, slow calm tempo, misty moorland, wide and lonely, spacious natural reverb, very soft dynamics, no vocals, no drums, no
+    percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-moor-4
+  title: Hinterland moor 4
+  credit: Hinterland
+  status: generate
+  bpm: 62
+  key: E minor
+  timesig: '4'
+  seconds: 200
+  caption: gentle medieval instrumental, sparse plucked harp, low strings, wide open space, slow calm tempo, misty moorland, wide and lonely, spacious natural reverb, very soft dynamics, no vocals, no drums,
+    no percussion, warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-moor-5
+  title: Hinterland moor 5
+  credit: Hinterland
+  status: generate
+  bpm: 62
+  key: E minor
+  timesig: '4'
+  seconds: 225
+  caption: gentle medieval instrumental, solo viola, soft sustained low strings, slow calm tempo, misty moorland, wide and lonely, spacious natural reverb, very soft dynamics, no vocals, no drums, no percussion,
+    warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-night-1
+  title: Hinterland night 1
+  credit: Hinterland
+  status: generate
+  bpm: 58
+  key: B minor
+  timesig: '4'
+  seconds: 180
+  caption: gentle medieval instrumental, soft plucked lute alone, slow and tender, slow calm tempo, quiet campfire night, stars, intimate, very soft dynamics, no vocals, no drums, no percussion, warm cohesive
+    blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-night-2
+  title: Hinterland night 2
+  credit: Hinterland
+  status: generate
+  bpm: 58
+  key: B minor
+  timesig: '4'
+  seconds: 210
+  caption: gentle medieval instrumental, gentle harp, soft low strings, lullaby-like, slow calm tempo, quiet campfire night, stars, intimate, very soft dynamics, no vocals, no drums, no percussion, warm
+    cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-night-3
+  title: Hinterland night 3
+  credit: Hinterland
+  status: generate
+  bpm: 58
+  key: B minor
+  timesig: '4'
+  seconds: 240
+  caption: gentle medieval instrumental, quiet wooden flute over soft cello drone, slow calm tempo, quiet campfire night, stars, intimate, very soft dynamics, no vocals, no drums, no percussion, warm cohesive
+    blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
+- slug: hinterland-night-4
+  title: Hinterland night 4
+  credit: Hinterland
+  status: generate
+  bpm: 58
+  key: B minor
+  timesig: '4'
+  seconds: 200
+  caption: gentle medieval instrumental, slow string ensemble, very hushed, sustained chords, slow calm tempo, quiet campfire night, stars, intimate, very soft dynamics, no vocals, no drums, no percussion,
+    warm cohesive blended mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, soft melody]
+
+    [instrumental, gentle variation]
+
+    [instrumental, quiet and sparse]
+
+    [instrumental, soft melody returns]
+
+    [instrumental, gentle ending]
+- slug: hinterland-night-5
+  title: Hinterland night 5
+  credit: Hinterland
+  status: generate
+  bpm: 58
+  key: B minor
+  timesig: '4'
+  seconds: 225
+  caption: gentle medieval instrumental, lute and soft harp, slow, sleepy, slow calm tempo, quiet campfire night, stars, intimate, very soft dynamics, no vocals, no drums, no percussion, warm cohesive blended
+    mix, background game music, peaceful and unobtrusive
+  lyrics: |
+    [instrumental, quiet theme]
+
+    [instrumental, slow development]
+
+    [instrumental, soft and sparse]
+
+    [instrumental, theme again, gentle]
+
+    [instrumental, soft ending]
