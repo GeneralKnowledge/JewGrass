@@ -21,4 +21,4 @@ branch claude/project-thread-zlpsp3, hinterland/music/prompts/tracks.yaml): diff
 One take each, ~36 min of music. Kaggle:
 
     python3 kaggle/laptop/kjob.py run JOB=render BRANCH=claude/project-thread-eqvetp \
-      TRACKS_YAML=hinterland/test2-tracks.yaml TAKES=1 FIRST_SEED=4301
+      TRACKS_YAML=hinterland/test2-tracks.yaml TAKES=1 FIRST_SEED=5101
