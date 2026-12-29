@@ -1,0 +1,39 @@
+JewGrass Kaggle run, 2026-12-29 17:50 UTC, 0.2 GPU hours, Tesla T4, 15360 MiB x2
+settings: JOB=render TRACKS_YAML=hinterland/test2-tracks.yaml TRACKS=queue TAKES=1 FIRST_SEED=5101 SEEDS={} DIT_MODELS=['xl-turbo'] RENDER_FIRST=[] VOICE_MODEL=reuben VOICE_EPOCHS=250
+
+renders/hinterland-city-organ/hinterland-city-organ-5101-xl-turbo.json      0.0 MB
+renders/hinterland-city-organ/hinterland-city-organ-5101-xl-turbo.mp3      7.3 MB
+renders/hinterland-city-organ/hinterland-city-organ-5101-xl-turbo.wav     34.8 MB
+renders/hinterland-city-viols/hinterland-city-viols-5101-xl-turbo.json      0.0 MB
+renders/hinterland-city-viols/hinterland-city-viols-5101-xl-turbo.mp3      6.9 MB
+renders/hinterland-city-viols/hinterland-city-viols-5101-xl-turbo.wav     33.0 MB
+renders/hinterland-desert-oud/hinterland-desert-oud-5101-xl-turbo.json      0.0 MB
+renders/hinterland-desert-oud/hinterland-desert-oud-5101-xl-turbo.mp3      7.3 MB
+renders/hinterland-desert-oud/hinterland-desert-oud-5101-xl-turbo.wav     34.8 MB
+renders/hinterland-river-deep/hinterland-river-deep-5101-xl-turbo.json      0.0 MB
+renders/hinterland-river-deep/hinterland-river-deep-5101-xl-turbo.mp3      8.0 MB
+renders/hinterland-river-deep/hinterland-river-deep-5101-xl-turbo.wav     38.5 MB
+renders/hinterland-river-ripples/hinterland-river-ripples-5101-xl-turbo.json      0.0 MB
+renders/hinterland-river-ripples/hinterland-river-ripples-5101-xl-turbo.mp3      7.3 MB
+renders/hinterland-river-ripples/hinterland-river-ripples-5101-xl-turbo.wav     34.8 MB
+renders/hinterland-road-fiddle/hinterland-road-fiddle-5101-xl-turbo.json      0.0 MB
+renders/hinterland-road-fiddle/hinterland-road-fiddle-5101-xl-turbo.mp3      6.5 MB
+renders/hinterland-road-fiddle/hinterland-road-fiddle-5101-xl-turbo.wav     31.1 MB
+renders/hinterland-road-guitar/hinterland-road-guitar-5101-xl-turbo.json      0.0 MB
+renders/hinterland-road-guitar/hinterland-road-guitar-5101-xl-turbo.mp3      6.9 MB
+renders/hinterland-road-guitar/hinterland-road-guitar-5101-xl-turbo.wav     33.0 MB
+renders/hinterland-village-dulcimer/hinterland-village-dulcimer-5101-xl-turbo.json      0.0 MB
+renders/hinterland-village-dulcimer/hinterland-village-dulcimer-5101-xl-turbo.mp3      6.1 MB
+renders/hinterland-village-dulcimer/hinterland-village-dulcimer-5101-xl-turbo.wav     29.3 MB
+renders/hinterland-village-lute/hinterland-village-lute-5101-xl-turbo.json      0.0 MB
+renders/hinterland-village-lute/hinterland-village-lute-5101-xl-turbo.mp3      6.5 MB
+renders/hinterland-village-lute/hinterland-village-lute-5101-xl-turbo.wav     31.1 MB
+renders/hinterland-woods-harp/hinterland-woods-harp-5101-xl-turbo.json      0.0 MB
+renders/hinterland-woods-harp/hinterland-woods-harp-5101-xl-turbo.mp3      6.9 MB
+renders/hinterland-woods-harp/hinterland-woods-harp-5101-xl-turbo.wav     33.0 MB
+renders/hinterland-woods-recorder/hinterland-woods-recorder-5101-xl-turbo.json      0.0 MB
+renders/hinterland-woods-recorder/hinterland-woods-recorder-5101-xl-turbo.mp3      6.5 MB
+renders/hinterland-woods-recorder/hinterland-woods-recorder-5101-xl-turbo.wav     31.1 MB
+renders/hinterland-woods-violas/hinterland-woods-violas-5101-xl-turbo.json      0.0 MB
+renders/hinterland-woods-violas/hinterland-woods-violas-5101-xl-turbo.mp3      7.6 MB
+renders/hinterland-woods-violas/hinterland-woods-violas-5101-xl-turbo.wav     36.6 MB
