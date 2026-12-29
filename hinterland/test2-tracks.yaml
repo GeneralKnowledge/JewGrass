@@ -1,0 +1,172 @@
+# Twelve test songs for Hinterland, to be heard before the big run. JewGrass's kaggle/plan.py reads this file as it is.
+# What all share is only the last line of the caption. Lead instrument, key, metre, tempo, length and shape differ on purpose:
+# the first six songs had one key, one shape and nearly one ending. Key, tempo and metre stand in their own fields, never in the caption.
+tracks:
+  - slug: hinterland-woods-harp
+    title: "Harp at first light"
+    status: generate
+    seconds: 180
+    bpm: 63
+    key: D major
+    timesig: "3"
+    caption: "gentle solo celtic harp, slow simple tune with space between the notes, nothing else playing, early morning in a forest, tender and clear, very soft dynamics, no drums, no percussion, warm blended mix"
+    lyrics: |
+      [Instrumental]
+      [Main Theme - simple tune]
+      [Interlude - sparse]
+      [Main Theme - simple tune]
+      [Outro - gentle ending]
+  - slug: hinterland-woods-recorder
+    title: "One recorder, far apart"
+    status: generate
+    seconds: 170
+    bpm: 60
+    key: E minor
+    timesig: "4"
+    caption: "solo wooden recorder, long slow phrases with silences between them, faint low string drone far behind, deep old forest, lonely but kind, very soft dynamics, no drums, no percussion, warm blended mix"
+    lyrics: |
+      [Instrumental]
+      [Intro - very quiet]
+      [Main Theme - long held notes]
+      [Outro - very quiet]
+  - slug: hinterland-woods-violas
+    title: "Under old trees"
+    status: generate
+    seconds: 200
+    bpm: 62
+    key: G minor
+    timesig: "4"
+    caption: "small early music string group, two violas and cello, slow interweaving lines, dark and soft, old trees in shade, thoughtful, very soft dynamics, no drums, no percussion, warm blended mix"
+    lyrics: |
+      [Instrumental]
+      [Intro - sparse]
+      [Main Theme - quiet]
+      [Variation - a little fuller]
+      [Main Theme - quiet]
+      [Outro - fading]
+  - slug: hinterland-village-dulcimer
+    title: "Washing day"
+    status: generate
+    seconds: 160
+    bpm: 84
+    key: F major
+    timesig: "6"
+    caption: "soft hammered dulcimer and lute, lilting folk tune, light and homely, small village on a sunny morning, content, very soft dynamics, no drums, no percussion, warm blended mix"
+    lyrics: |
+      [Instrumental]
+      [Main Theme - simple tune]
+      [Interlude - sparse]
+      [Main Theme - simple tune]
+      [Outro - gentle ending]
+  - slug: hinterland-village-lute
+    title: "Smoke from the chimneys"
+    status: generate
+    seconds: 170
+    bpm: 70
+    key: Bb major
+    timesig: "4"
+    caption: "solo renaissance lute, close and intimate, unhurried fingerpicked tune, small room at evening, sleepy and warm, very soft dynamics, no drums, no percussion, warm blended mix"
+    lyrics: |
+      [Instrumental]
+      [Main Theme - simple tune]
+      [Interlude - sparse]
+      [Main Theme - simple tune]
+      [Outro - gentle ending]
+  - slug: hinterland-river-ripples
+    title: "Running water"
+    status: generate
+    seconds: 190
+    bpm: 72
+    key: A major
+    timesig: "6"
+    caption: "flowing harp arpeggios, slow cello melody above them, light and moving, clear stream over stones, hopeful, very soft dynamics, no drums, no percussion, warm blended mix"
+    lyrics: |
+      [Instrumental]
+      [Intro - sparse]
+      [Main Theme - quiet]
+      [Variation - a little fuller]
+      [Main Theme - quiet]
+      [Outro - fading]
+  - slug: hinterland-river-deep
+    title: "Wide and slow"
+    status: generate
+    seconds: 210
+    bpm: 60
+    key: Eb major
+    timesig: "4"
+    caption: "low strings only, very long sustained chords that change slowly, no melody, wide slow river at dusk, vast and restful, very soft dynamics, no drums, no percussion, warm blended mix"
+    lyrics: |
+      [Instrumental]
+      [Intro - very quiet]
+      [Main Theme - long held notes]
+      [Outro - very quiet]
+  - slug: hinterland-city-organ
+    title: "From inside the church"
+    status: generate
+    seconds: 190
+    bpm: 60
+    key: C minor
+    timesig: "4"
+    caption: "small soft pipe organ, slow simple hymn-like chords, heard far away in a large stone church, solemn and gentle, very soft dynamics, no drums, no percussion, warm blended mix"
+    lyrics: |
+      [Instrumental]
+      [Intro - sparse]
+      [Main Theme - quiet]
+      [Variation - a little fuller]
+      [Main Theme - quiet]
+      [Outro - fading]
+  - slug: hinterland-city-viols
+    title: "Court in the afternoon"
+    status: generate
+    seconds: 180
+    bpm: 66
+    key: G major
+    timesig: "3"
+    caption: "viola da gamba consort, slow courtly renaissance dance, graceful and quiet, great hall in the afternoon, noble and a little sad, very soft dynamics, no drums, no percussion, warm blended mix"
+    lyrics: |
+      [Instrumental]
+      [Main Theme - simple tune]
+      [Interlude - sparse]
+      [Main Theme - simple tune]
+      [Outro - gentle ending]
+  - slug: hinterland-road-fiddle
+    title: "Miles to go"
+    status: generate
+    seconds: 170
+    bpm: 88
+    key: B minor
+    timesig: "4"
+    caption: "soft low fiddle and plucked lute taking turns, wandering folk tune, easy walking pace, country road under clouds, wistful, very soft dynamics, no drums, no percussion, warm blended mix"
+    lyrics: |
+      [Instrumental]
+      [Main Theme - first instrument alone]
+      [Main Theme - second instrument answers]
+      [Interlude - both together]
+      [Outro - first instrument alone]
+  - slug: hinterland-road-guitar
+    title: "Hills ahead"
+    status: generate
+    seconds: 180
+    bpm: 78
+    key: E major
+    timesig: "3"
+    caption: "nylon string guitar and cello duet, open and airy, simple melody passed between them, hills in late sun, quietly happy, very soft dynamics, no drums, no percussion, warm blended mix"
+    lyrics: |
+      [Instrumental]
+      [Main Theme - first instrument alone]
+      [Main Theme - second instrument answers]
+      [Interlude - both together]
+      [Outro - first instrument alone]
+  - slug: hinterland-desert-oud
+    title: "Sand at night"
+    status: generate
+    seconds: 190
+    bpm: 64
+    key: D minor
+    timesig: "4"
+    caption: "solo oud, slow sparse phrases, low string drone, middle eastern medieval mood, desert under stars, mysterious and calm, very soft dynamics, no drums, no percussion, warm blended mix"
+    lyrics: |
+      [Instrumental]
+      [Intro - very quiet]
+      [Main Theme - long held notes]
+      [Outro - very quiet]
